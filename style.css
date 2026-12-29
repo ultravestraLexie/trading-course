@@ -1,0 +1,272 @@
+/* Ultra Vestra — Trading Course Site
+   GALAXY THEME (owner's order 2026-12-29): "another world with galaxy
+   and beautiful and wonder." Deep space, starfields, soft nebula glow
+   in purple / blue / pink, elegant serif headlines, gold accents.
+   Pure CSS — no images, no people anywhere on this site.
+   Text stays on deep translucent panels so every word stays readable. */
+
+:root {
+  --space-0: #030309;
+  --space-1: #070718;
+  --space-2: #0d0d2b;
+  --panel: rgba(13, 13, 43, 0.82);
+  --panel-soft: rgba(20, 18, 58, 0.78);
+  --nebula-purple: rgba(124, 58, 237, 0.55);
+  --nebula-blue: rgba(37, 99, 235, 0.45);
+  --nebula-pink: rgba(236, 72, 153, 0.38);
+  --gold: #c9a227;
+  --gold-soft: #eed88a;
+  --star: #ffffff;
+  --ink: #eceafd;
+  --ink-soft: #c9c6ee;
+  --muted: #a5a1cf;
+  --line: rgba(201, 162, 39, 0.35);
+  --line-soft: rgba(165, 161, 207, 0.28);
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--space-0); }
+
+body {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  color: var(--ink);
+  line-height: 1.65;
+  min-height: 100vh;
+  /* Nebula glow over deep space */
+  background:
+    radial-gradient(ellipse 60% 45% at 12% 0%, var(--nebula-purple), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 88% 18%, var(--nebula-blue), transparent 65%),
+    radial-gradient(ellipse 50% 38% at 78% 88%, var(--nebula-pink), transparent 65%),
+    radial-gradient(ellipse 45% 35% at 8% 82%, rgba(37, 99, 235, 0.35), transparent 65%),
+    linear-gradient(180deg, var(--space-2) 0%, var(--space-1) 45%, var(--space-0) 100%);
+  background-attachment: fixed;
+  position: relative;
+}
+
+/* Starfield — two tiled layers of tiny radial-gradient stars */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+body::before {
+  background-image:
+    radial-gradient(1.5px 1.5px at 22px 34px, var(--star), transparent 60%),
+    radial-gradient(1px 1px at 78px 112px, var(--star), transparent 60%),
+    radial-gradient(1.2px 1.2px at 140px 58px, #dbeafe, transparent 60%),
+    radial-gradient(1px 1px at 186px 150px, var(--star), transparent 60%),
+    radial-gradient(1.4px 1.4px at 52px 178px, #fbcfe8, transparent 60%),
+    radial-gradient(1px 1px at 118px 196px, var(--star), transparent 60%),
+    radial-gradient(1.2px 1.2px at 205px 22px, var(--star), transparent 60%),
+    radial-gradient(1px 1px at 236px 96px, #ddd6fe, transparent 60%),
+    radial-gradient(1.3px 1.3px at 268px 168px, var(--star), transparent 60%),
+    radial-gradient(1px 1px at 300px 44px, var(--star), transparent 60%),
+    radial-gradient(1.2px 1.2px at 330px 210px, #bfdbfe, transparent 60%),
+    radial-gradient(1px 1px at 356px 128px, var(--star), transparent 60%);
+  background-size: 380px 240px;
+  background-repeat: repeat;
+  opacity: 0.85;
+}
+body::after {
+  background-image:
+    radial-gradient(2px 2px at 60px 80px, var(--star), transparent 60%),
+    radial-gradient(1.8px 1.8px at 210px 190px, #fbcfe8, transparent 60%),
+    radial-gradient(2.2px 2.2px at 340px 40px, var(--star), transparent 60%),
+    radial-gradient(1.8px 1.8px at 470px 150px, #ddd6fe, transparent 60%),
+    radial-gradient(2px 2px at 130px 300px, var(--star), transparent 60%),
+    radial-gradient(1.8px 1.8px at 420px 330px, #bfdbfe, transparent 60%),
+    radial-gradient(2.2px 2.2px at 540px 250px, var(--star), transparent 60%),
+    radial-gradient(1.8px 1.8px at 260px 60px, var(--star), transparent 60%);
+  background-size: 580px 380px;
+  background-repeat: repeat;
+  opacity: 0.65;
+}
+
+/* Keep content above the starfield */
+.site-header, main, .site-footer { position: relative; z-index: 1; }
+
+a { color: var(--gold-soft); }
+a:hover { color: #fff; }
+
+/* Header / navigation */
+.site-header {
+  background: rgba(5, 5, 20, 0.72);
+  color: #fff;
+  padding: 18px 20px;
+  border-bottom: 2px solid var(--gold);
+  box-shadow: 0 0 24px rgba(124, 58, 237, 0.35);
+}
+.site-header .wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.brand {
+  font-size: 1.35rem;
+  letter-spacing: 0.16em;
+  font-weight: bold;
+  color: #fff;
+  text-decoration: none;
+  text-shadow: 0 0 14px rgba(238, 216, 138, 0.55);
+}
+.brand span { color: var(--gold-soft); }
+.main-nav a {
+  color: var(--ink);
+  text-decoration: none;
+  margin-left: 18px;
+  font-size: 0.98rem;
+  letter-spacing: 0.05em;
+}
+.main-nav a:hover { color: var(--gold-soft); }
+
+/* Layout */
+.wrap { max-width: 960px; margin: 0 auto; }
+main {
+  padding: 36px 26px 14px;
+  margin-top: 22px;
+  margin-bottom: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  box-shadow: 0 0 44px rgba(37, 99, 235, 0.22), 0 0 90px rgba(124, 58, 237, 0.14);
+}
+h1 {
+  color: #fff;
+  font-size: 2.1rem;
+  line-height: 1.25;
+  margin: 0 0 14px;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 18px rgba(167, 139, 250, 0.65), 0 0 40px rgba(59, 130, 246, 0.35);
+}
+h2 {
+  color: var(--gold-soft);
+  font-size: 1.4rem;
+  margin: 32px 0 10px;
+  letter-spacing: 0.03em;
+  text-shadow: 0 0 12px rgba(201, 162, 39, 0.4);
+}
+h3 { color: #d9d4ff; font-size: 1.12rem; margin: 20px 0 6px; }
+p { margin: 0 0 14px; }
+.lede { font-size: 1.14rem; color: #d9d4ff; }
+
+/* Hero — a nebula window */
+.hero {
+  background:
+    radial-gradient(ellipse 70% 90% at 15% 10%, rgba(124, 58, 237, 0.5), transparent 60%),
+    radial-gradient(ellipse 60% 80% at 85% 90%, rgba(236, 72, 153, 0.35), transparent 60%),
+    radial-gradient(ellipse 55% 70% at 80% 15%, rgba(37, 99, 235, 0.45), transparent 60%),
+    linear-gradient(160deg, #171040 0%, #0d0d2b 55%, #12082e 100%);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 38px 30px;
+  margin-bottom: 28px;
+  box-shadow: 0 0 34px rgba(124, 58, 237, 0.35), inset 0 0 60px rgba(3, 3, 12, 0.55);
+}
+.hero h1 { color: #fff; }
+.hero .tagline {
+  color: var(--gold-soft);
+  font-size: 1.18rem;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 12px rgba(201, 162, 39, 0.55);
+}
+.hero p { color: var(--ink); }
+
+/* Cards / modules */
+.card {
+  background: var(--panel-soft);
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin-bottom: 18px;
+  box-shadow: 0 0 18px rgba(59, 130, 246, 0.12);
+}
+.card h3 { margin-top: 0; color: var(--gold-soft); }
+.module-slot {
+  border: 1.5px dashed var(--gold);
+  background: rgba(23, 16, 64, 0.72);
+}
+.slot-note {
+  color: var(--muted);
+  font-style: italic;
+  font-size: 0.95rem;
+}
+.lesson-list { margin: 8px 0 0; padding-left: 20px; }
+.lesson-list li { margin-bottom: 4px; color: var(--muted); }
+
+/* Buttons */
+.btn {
+  display: inline-block;
+  background: linear-gradient(160deg, #2a1a6e, #171040);
+  color: var(--gold-soft);
+  text-decoration: none;
+  padding: 11px 22px;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0 16px rgba(124, 58, 237, 0.4);
+}
+.btn:hover {
+  color: #fff;
+  box-shadow: 0 0 22px rgba(201, 162, 39, 0.55);
+}
+
+/* Lesson template */
+.video-slot {
+  border: 1.5px dashed var(--gold);
+  background:
+    radial-gradient(ellipse 65% 90% at 20% 15%, rgba(124, 58, 237, 0.4), transparent 60%),
+    radial-gradient(ellipse 55% 80% at 82% 85%, rgba(37, 99, 235, 0.4), transparent 60%),
+    #0a0a26;
+  color: var(--gold-soft);
+  border-radius: 12px;
+  padding: 56px 20px;
+  text-align: center;
+  margin-bottom: 22px;
+  font-size: 1.05rem;
+  letter-spacing: 0.05em;
+}
+.lesson-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 28px 0 6px;
+  flex-wrap: wrap;
+}
+
+/* Disclaimer + footer */
+.disclaimer {
+  background: rgba(5, 5, 20, 0.66);
+  border: 1px solid var(--line-soft);
+  border-left: 5px solid var(--gold);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin: 30px 0;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+.disclaimer strong { color: var(--gold-soft); }
+.site-footer {
+  border-top: 1px solid var(--line-soft);
+  margin-top: 26px;
+  padding: 18px 20px 30px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .main-nav a { margin-left: 0; margin-right: 14px; }
+  h1 { font-size: 1.65rem; }
+  .hero { padding: 26px 18px; }
+  main { padding: 26px 16px 10px; }
+}
