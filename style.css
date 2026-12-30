@@ -256,32 +256,32 @@ p { margin: 0 0 14px; }
 /* Buttons */
 .btn {
   display: inline-block;
-  background: linear-gradient(120deg, var(--gold) 0%, var(--gold-bright) 50%, var(--gold) 100%);
-  color: #2a1e00;
+  background: linear-gradient(180deg, #ffe45e 0%, #ffd21f 55%, #ffc61a 100%);
+  color: #1d1500;
   font-weight: bold;
   text-decoration: none;
   padding: 12px 24px;
-  border: 1px solid var(--gold-bright);
+  border: 1px solid #e0a800;
   border-radius: 9px;
   letter-spacing: 0.05em;
-  box-shadow: 0 8px 20px rgba(201, 162, 39, 0.3);
+  box-shadow: 0 8px 20px rgba(255, 198, 26, 0.4);
   transition: transform 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
 }
 .btn:hover {
   color: #1d1500;
   transform: translateY(-2px);
-  box-shadow: 0 12px 26px rgba(201, 162, 39, 0.45);
+  box-shadow: 0 12px 26px rgba(255, 198, 26, 0.55);
 }
 .hero .btn {
-  background: linear-gradient(120deg, var(--gold) 0%, var(--gold-bright) 50%, var(--gold) 100%);
-  color: #2a1e00;
+  background: linear-gradient(180deg, #ffe45e 0%, #ffd21f 55%, #ffc61a 100%);
+  color: #1d1500;
   font-weight: bold;
-  border-color: var(--gold-bright);
-  box-shadow: 0 10px 24px rgba(201, 162, 39, 0.4);
+  border-color: #e0a800;
+  box-shadow: 0 10px 24px rgba(255, 198, 26, 0.5);
 }
 .hero .btn:hover {
   color: #1d1500;
-  box-shadow: 0 14px 30px rgba(233, 188, 63, 0.55);
+  box-shadow: 0 14px 30px rgba(255, 210, 31, 0.65);
 }
 
 /* What you'll learn / what you're signing up for — check lists */
@@ -374,6 +374,22 @@ p { margin: 0 0 14px; }
   padding: 10px 4px;
 }
 .facts-bar span { color: var(--gold); padding: 0 8px; }
+/* Urgency bar — red, like the owner's example (2026-12-30). Truthful
+   urgency only: the list is open now; no countdown, no fake deadline. */
+.urgency-bar {
+  background: linear-gradient(180deg, #e33229 0%, #c81e1e 60%, #a81515 100%);
+  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 12px 16px;
+  border-radius: 9px;
+  margin: 18px auto 14px;
+  max-width: 640px;
+  box-shadow: 0 10px 24px rgba(200, 30, 30, 0.35);
+  font-size: 1.02rem;
+}
 .hero-sub {
   font-size: 1.15rem;
   font-weight: 700;
@@ -432,13 +448,13 @@ p { margin: 0 0 14px; }
   font: inherit;
   cursor: pointer;
   justify-self: start;
-  background: linear-gradient(120deg, var(--gold) 0%, var(--gold-bright) 50%, var(--gold) 100%);
-  color: #2a1e00;
+  background: linear-gradient(180deg, #ffe45e 0%, #ffd21f 55%, #ffc61a 100%);
+  color: #1d1500;
   font-weight: bold;
-  border-color: var(--gold-bright);
-  box-shadow: 0 8px 20px rgba(201, 162, 39, 0.35);
+  border-color: #e0a800;
+  box-shadow: 0 8px 20px rgba(255, 198, 26, 0.4);
 }
-.signup-btn:hover { color: #1d1500; box-shadow: 0 12px 26px rgba(233, 188, 63, 0.5); }
+.signup-btn:hover { color: #1d1500; box-shadow: 0 12px 26px rgba(255, 210, 31, 0.55); }
 
 /* Lesson template */
 .video-slot {
