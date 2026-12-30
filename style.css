@@ -459,6 +459,13 @@ p { margin: 0 0 14px; }
   padding: 10px 4px;
 }
 .facts-bar span { color: var(--gold); padding: 0 8px; }
+.discord-line { margin-top: 18px; color: var(--ink-soft); }
+.discord-btn {
+  background: #5865f2;
+  color: #fff;
+  margin-top: 8px;
+}
+.discord-btn:hover { background: #4752c4; }
 .hero-sub {
   font-size: 1.15rem;
   font-weight: 700;
