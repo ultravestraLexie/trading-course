@@ -391,6 +391,25 @@ p { margin: 0 0 14px; }
   text-shadow: 0 0 10px rgba(236, 72, 153, 0.7);
 }
 
+/* Before & After comparison */
+.ba-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.ba-col { margin-bottom: 0; }
+.ba-col h3 { font-size: 1.3rem; text-align: center; letter-spacing: 0.06em; }
+.ba-after {
+  border-color: var(--line);
+  background: linear-gradient(165deg, rgba(58, 36, 130, 0.9), rgba(28, 20, 74, 0.88));
+  box-shadow: 0 0 26px rgba(201, 162, 39, 0.25), 0 14px 32px rgba(0, 0, 0, 0.35);
+}
+.ba-after h3 { color: var(--gold-bright); }
+@media (max-width: 640px) {
+  .ba-grid { grid-template-columns: 1fr; }
+}
+
 /* Email list signup */
 .signup {
   border: 1px solid var(--line);
