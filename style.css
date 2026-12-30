@@ -419,6 +419,14 @@ p { margin: 0 0 14px; }
   font-size: 0.98rem;
 }
 .no-guarantee strong { color: var(--gold-soft); }
+.hero-line {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--gold-soft);
+  letter-spacing: 0.02em;
+  margin: 6px 0 18px;
+}
 
 /* Email list signup */
 .signup {
