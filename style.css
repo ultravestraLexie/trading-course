@@ -385,6 +385,11 @@ p { margin: 0 0 14px; }
   text-shadow: 0 0 10px rgba(245, 215, 110, 0.8);
 }
 .learn-list strong { color: var(--ink); }
+.cost-list li::before {
+  content: "✕";
+  color: #f0a6c8;
+  text-shadow: 0 0 10px rgba(236, 72, 153, 0.7);
+}
 
 /* Email list signup */
 .signup {
