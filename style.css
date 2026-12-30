@@ -408,11 +408,14 @@ p { margin: 0 0 14px; }
 
 /* Email list signup */
 .signup {
-  border: 1px solid var(--line);
-  background: linear-gradient(165deg, #fff8e1, #fff3cf);
-  box-shadow: 0 12px 30px rgba(201, 162, 39, 0.2);
+  border: 1px solid #4c1d95;
+  background: linear-gradient(160deg, #6d28d9 0%, #4c1d95 55%, #3b1470 100%);
+  box-shadow: 0 16px 36px rgba(76, 29, 149, 0.35);
+  color: #f3efff;
 }
-.signup h3 { font-size: 1.3rem; }
+.signup h3 { font-size: 1.3rem; color: #ffffff; }
+.signup p { color: #e6e0ff; }
+.signup .slot-note { color: #cfc4f5; }
 .signup-form {
   display: grid;
   gap: 14px;
@@ -425,6 +428,7 @@ p { margin: 0 0 14px; }
   letter-spacing: 0.05em;
   color: var(--gold-deep);
 }
+.signup .signup-form label { color: #e9d5ff; }
 .signup-form input[type="text"],
 .signup-form input[type="email"],
 .signup-form input[type="tel"] {
