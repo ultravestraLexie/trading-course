@@ -1,40 +1,46 @@
 /* Ultra Vestra — Trading Course Site
    GALAXY THEME (owner's order 2026-12-29): "another world with galaxy
-   and beautiful and wonder." Deep space, starfields, soft nebula glow
-   in purple / blue / pink, elegant serif headlines, gold accents.
-   Pure CSS — no images, no people anywhere on this site.
-   Text stays on deep translucent panels so every word stays readable. */
+   and beautiful and wonder." Deep space, twinkling starfields, soft
+   nebula glow in purple / blue / pink, elegant serif headlines, gold
+   accents. Beautified 2026-12-30: twinkle + drift animation, shooting
+   star, glass panels with gold hairlines, gradient-gold headlines,
+   card grids with hover lift, star ornaments. Pure CSS — no images,
+   no people anywhere on this site. Text stays on deep translucent
+   panels so every word stays readable. */
 
 :root {
   --space-0: #030309;
   --space-1: #070718;
   --space-2: #0d0d2b;
-  --panel: rgba(13, 13, 43, 0.82);
-  --panel-soft: rgba(20, 18, 58, 0.78);
+  --panel: rgba(13, 13, 43, 0.84);
+  --panel-soft: rgba(22, 19, 64, 0.78);
   --nebula-purple: rgba(124, 58, 237, 0.55);
   --nebula-blue: rgba(37, 99, 235, 0.45);
   --nebula-pink: rgba(236, 72, 153, 0.38);
   --gold: #c9a227;
+  --gold-bright: #f5d76e;
   --gold-soft: #eed88a;
   --star: #ffffff;
-  --ink: #eceafd;
-  --ink-soft: #c9c6ee;
-  --muted: #a5a1cf;
-  --line: rgba(201, 162, 39, 0.35);
-  --line-soft: rgba(165, 161, 207, 0.28);
+  --ink: #f0eefc;
+  --ink-soft: #cfcbf2;
+  --muted: #aaa6d4;
+  --line: rgba(201, 162, 39, 0.4);
+  --line-soft: rgba(165, 161, 207, 0.3);
 }
 
 * { box-sizing: border-box; }
 
-html { background: var(--space-0); }
+html { background: var(--space-0); scroll-behavior: smooth; }
+
+::selection { background: rgba(201, 162, 39, 0.85); color: #0d0d2b; }
 
 body {
   margin: 0;
   font-family: Georgia, "Times New Roman", serif;
   color: var(--ink);
-  line-height: 1.65;
+  line-height: 1.7;
   min-height: 100vh;
-  /* Nebula glow over deep space */
+  /* Nebula glow over deep space — drifts very slowly */
   background:
     radial-gradient(ellipse 60% 45% at 12% 0%, var(--nebula-purple), transparent 65%),
     radial-gradient(ellipse 55% 40% at 88% 18%, var(--nebula-blue), transparent 65%),
@@ -43,9 +49,14 @@ body {
     linear-gradient(180deg, var(--space-2) 0%, var(--space-1) 45%, var(--space-0) 100%);
   background-attachment: fixed;
   position: relative;
+  animation: nebula-drift 46s ease-in-out infinite alternate;
+}
+@keyframes nebula-drift {
+  from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0; }
+  to   { background-position: 3% -2%, -2% 2%, 2% 3%, -3% -1%, 0 0; }
 }
 
-/* Starfield — two tiled layers of tiny radial-gradient stars */
+/* Starfield — two tiled layers of tiny radial-gradient stars, twinkling */
 body::before,
 body::after {
   content: "";
@@ -70,7 +81,7 @@ body::before {
     radial-gradient(1px 1px at 356px 128px, var(--star), transparent 60%);
   background-size: 380px 240px;
   background-repeat: repeat;
-  opacity: 0.85;
+  animation: twinkle-a 5.5s ease-in-out infinite alternate;
 }
 body::after {
   background-image:
@@ -84,25 +95,33 @@ body::after {
     radial-gradient(1.8px 1.8px at 260px 60px, var(--star), transparent 60%);
   background-size: 580px 380px;
   background-repeat: repeat;
-  opacity: 0.65;
+  animation: twinkle-b 7.5s ease-in-out infinite alternate;
 }
+@keyframes twinkle-a { from { opacity: 0.55; } to { opacity: 0.95; } }
+@keyframes twinkle-b { from { opacity: 0.85; } to { opacity: 0.45; } }
 
 /* Keep content above the starfield */
 .site-header, main, .site-footer { position: relative; z-index: 1; }
 
-a { color: var(--gold-soft); }
-a:hover { color: #fff; }
+a { color: var(--gold-soft); transition: color 0.25s ease, text-shadow 0.25s ease; }
+a:hover { color: #fff; text-shadow: 0 0 10px rgba(238, 216, 138, 0.6); }
+a:focus-visible, .btn:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
 
-/* Header / navigation */
+/* Header / navigation — glass bar with a gold hairline */
 .site-header {
-  background: rgba(5, 5, 20, 0.72);
+  background: linear-gradient(180deg, rgba(10, 8, 34, 0.88), rgba(5, 5, 20, 0.78));
+  backdrop-filter: blur(6px);
   color: #fff;
-  padding: 18px 20px;
-  border-bottom: 2px solid var(--gold);
-  box-shadow: 0 0 24px rgba(124, 58, 237, 0.35);
+  padding: 20px 20px;
+  border-bottom: 1px solid var(--gold);
+  box-shadow: 0 1px 0 rgba(238, 216, 138, 0.25), 0 10px 34px rgba(124, 58, 237, 0.3);
 }
 .site-header .wrap {
-  max-width: 960px;
+  max-width: 980px;
   margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
@@ -111,97 +130,211 @@ a:hover { color: #fff; }
   gap: 10px;
 }
 .brand {
-  font-size: 1.35rem;
-  letter-spacing: 0.16em;
+  font-size: 1.45rem;
+  letter-spacing: 0.22em;
   font-weight: bold;
   color: #fff;
   text-decoration: none;
-  text-shadow: 0 0 14px rgba(238, 216, 138, 0.55);
+  text-shadow: 0 0 16px rgba(238, 216, 138, 0.6), 0 0 42px rgba(124, 58, 237, 0.5);
 }
-.brand span { color: var(--gold-soft); }
+.brand span {
+  background: linear-gradient(120deg, var(--gold-soft) 10%, var(--gold-bright) 45%, var(--gold) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: var(--gold-soft);
+}
 .main-nav a {
   color: var(--ink);
   text-decoration: none;
-  margin-left: 18px;
+  margin-left: 20px;
   font-size: 0.98rem;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding-bottom: 3px;
+  border-bottom: 1px solid transparent;
+  transition: color 0.25s ease, border-color 0.25s ease;
 }
-.main-nav a:hover { color: var(--gold-soft); }
+.main-nav a:hover { color: var(--gold-soft); border-bottom-color: var(--gold); text-shadow: none; }
 
-/* Layout */
-.wrap { max-width: 960px; margin: 0 auto; }
+/* Layout — glass panel with a gold hairline across the top */
+.wrap { max-width: 980px; margin: 0 auto; }
 main {
-  padding: 36px 26px 14px;
-  margin-top: 22px;
-  margin-bottom: 8px;
-  background: var(--panel);
+  padding: 44px 34px 18px;
+  margin-top: 26px;
+  margin-bottom: 10px;
+  background: linear-gradient(180deg, rgba(24, 20, 66, 0.88), var(--panel) 120px);
   border: 1px solid var(--line-soft);
-  border-radius: 14px;
-  box-shadow: 0 0 44px rgba(37, 99, 235, 0.22), 0 0 90px rgba(124, 58, 237, 0.14);
+  border-radius: 16px;
+  box-shadow: 0 0 44px rgba(37, 99, 235, 0.22), 0 0 90px rgba(124, 58, 237, 0.16),
+              0 24px 60px rgba(0, 0, 0, 0.45);
+  position: relative;
+  overflow: hidden;
+  animation: rise 0.9s ease both;
 }
+main::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 8%; right: 8%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-bright), transparent);
+  opacity: 0.8;
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
 h1 {
   color: #fff;
-  font-size: 2.1rem;
+  font-size: 2.2rem;
   line-height: 1.25;
   margin: 0 0 14px;
   letter-spacing: 0.02em;
-  text-shadow: 0 0 18px rgba(167, 139, 250, 0.65), 0 0 40px rgba(59, 130, 246, 0.35);
+  text-shadow: 0 0 18px rgba(167, 139, 250, 0.65), 0 0 44px rgba(59, 130, 246, 0.35);
 }
 h2 {
   color: var(--gold-soft);
-  font-size: 1.4rem;
-  margin: 32px 0 10px;
-  letter-spacing: 0.03em;
+  font-size: 1.45rem;
+  margin: 38px 0 12px;
+  letter-spacing: 0.04em;
   text-shadow: 0 0 12px rgba(201, 162, 39, 0.4);
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
-h3 { color: #d9d4ff; font-size: 1.12rem; margin: 20px 0 6px; }
+h2::before {
+  content: "✦";
+  font-size: 0.85rem;
+  color: var(--gold-bright);
+  text-shadow: 0 0 12px rgba(245, 215, 110, 0.9);
+}
+h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line), transparent);
+}
+h3 { color: #ddd8ff; font-size: 1.14rem; margin: 20px 0 6px; letter-spacing: 0.02em; }
 p { margin: 0 0 14px; }
-.lede { font-size: 1.14rem; color: #d9d4ff; }
+.lede { font-size: 1.16rem; color: #ddd8ff; }
 
-/* Hero — a nebula window */
+/* Hero — a nebula window with a shooting star */
 .hero {
   background:
-    radial-gradient(ellipse 70% 90% at 15% 10%, rgba(124, 58, 237, 0.5), transparent 60%),
-    radial-gradient(ellipse 60% 80% at 85% 90%, rgba(236, 72, 153, 0.35), transparent 60%),
-    radial-gradient(ellipse 55% 70% at 80% 15%, rgba(37, 99, 235, 0.45), transparent 60%),
-    linear-gradient(160deg, #171040 0%, #0d0d2b 55%, #12082e 100%);
+    radial-gradient(ellipse 70% 90% at 15% 10%, rgba(124, 58, 237, 0.52), transparent 60%),
+    radial-gradient(ellipse 60% 80% at 85% 90%, rgba(236, 72, 153, 0.36), transparent 60%),
+    radial-gradient(ellipse 55% 70% at 80% 15%, rgba(37, 99, 235, 0.46), transparent 60%),
+    linear-gradient(160deg, #1a1148 0%, #0d0d2b 55%, #150a38 100%);
   color: var(--ink);
   border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 38px 30px;
-  margin-bottom: 28px;
-  box-shadow: 0 0 34px rgba(124, 58, 237, 0.35), inset 0 0 60px rgba(3, 3, 12, 0.55);
+  border-radius: 16px;
+  padding: 54px 38px 46px;
+  margin-bottom: 32px;
+  text-align: center;
+  box-shadow: 0 0 38px rgba(124, 58, 237, 0.38), inset 0 0 70px rgba(3, 3, 12, 0.55),
+              inset 0 1px 0 rgba(238, 216, 138, 0.35);
+  position: relative;
+  overflow: hidden;
 }
-.hero h1 { color: #fff; }
+/* shooting star — one quiet streak across the hero, on a long loop */
+.hero::before {
+  content: "";
+  position: absolute;
+  top: 16%;
+  left: -12%;
+  width: 130px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #fff 55%, var(--gold-bright));
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+  transform: rotate(-18deg);
+  opacity: 0;
+  animation: shooting-star 11s ease-in-out infinite;
+}
+@keyframes shooting-star {
+  0%, 72% { left: -12%; top: 12%; opacity: 0; }
+  76% { opacity: 1; }
+  86%, 100% { left: 104%; top: 46%; opacity: 0; }
+}
+/* three-star ornament under the hero copy */
+.hero::after {
+  content: "✦  ✦  ✦";
+  display: block;
+  margin-top: 26px;
+  color: var(--gold-bright);
+  font-size: 0.8rem;
+  letter-spacing: 0.6em;
+  text-shadow: 0 0 14px rgba(245, 215, 110, 0.9);
+}
+.hero h1 {
+  font-size: 2.7rem;
+  background: linear-gradient(115deg, #ffffff 20%, var(--gold-soft) 55%, var(--gold-bright) 75%, #ffffff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #fff;
+  text-shadow: none;
+  filter: drop-shadow(0 0 22px rgba(167, 139, 250, 0.45));
+}
 .hero .tagline {
   color: var(--gold-soft);
-  font-size: 1.18rem;
-  letter-spacing: 0.08em;
-  text-shadow: 0 0 12px rgba(201, 162, 39, 0.55);
+  font-size: 1.24rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  text-shadow: 0 0 14px rgba(201, 162, 39, 0.6);
 }
-.hero p { color: var(--ink); }
+.hero p { color: var(--ink); max-width: 640px; margin-left: auto; margin-right: auto; }
+.hero p:last-of-type { margin-bottom: 4px; }
 
 /* Cards / modules */
-.card {
-  background: var(--panel-soft);
-  border: 1px solid var(--line-soft);
-  border-radius: 12px;
-  padding: 20px 22px;
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  gap: 18px;
   margin-bottom: 18px;
-  box-shadow: 0 0 18px rgba(59, 130, 246, 0.12);
+}
+.card-grid .card { margin-bottom: 0; }
+.card {
+  background: linear-gradient(165deg, rgba(34, 28, 88, 0.85), var(--panel-soft));
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  padding: 22px 24px;
+  margin-bottom: 18px;
+  box-shadow: 0 0 18px rgba(59, 130, 246, 0.12), 0 10px 26px rgba(0, 0, 0, 0.3);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.card:hover {
+  transform: translateY(-3px);
+  border-color: var(--line);
+  box-shadow: 0 0 26px rgba(124, 58, 237, 0.3), 0 16px 34px rgba(0, 0, 0, 0.4);
 }
 .card h3 { margin-top: 0; color: var(--gold-soft); }
 .module-slot {
-  border: 1.5px dashed var(--gold);
-  background: rgba(23, 16, 64, 0.72);
+  border: 1.5px dashed rgba(201, 162, 39, 0.65);
+  background: linear-gradient(165deg, rgba(28, 20, 74, 0.8), rgba(23, 16, 64, 0.72));
 }
 .slot-note {
   color: var(--muted);
   font-style: italic;
   font-size: 0.95rem;
 }
-.lesson-list { margin: 8px 0 0; padding-left: 20px; }
-.lesson-list li { margin-bottom: 4px; color: var(--muted); }
+.lesson-list { margin: 10px 0 0; padding-left: 4px; list-style: none; }
+.lesson-list li {
+  margin-bottom: 6px;
+  color: var(--muted);
+  padding-left: 22px;
+  position: relative;
+}
+.lesson-list li::before {
+  content: "✦";
+  position: absolute;
+  left: 0;
+  color: var(--gold);
+  font-size: 0.72rem;
+  top: 0.28em;
+  text-shadow: 0 0 8px rgba(201, 162, 39, 0.7);
+}
 
 /* Buttons */
 .btn {
@@ -209,31 +342,96 @@ p { margin: 0 0 14px; }
   background: linear-gradient(160deg, #2a1a6e, #171040);
   color: var(--gold-soft);
   text-decoration: none;
-  padding: 11px 22px;
+  padding: 12px 24px;
   border: 1px solid var(--gold);
-  border-radius: 8px;
-  letter-spacing: 0.04em;
+  border-radius: 9px;
+  letter-spacing: 0.05em;
   box-shadow: 0 0 16px rgba(124, 58, 237, 0.4);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
 }
 .btn:hover {
   color: #fff;
-  box-shadow: 0 0 22px rgba(201, 162, 39, 0.55);
+  transform: translateY(-2px);
+  box-shadow: 0 0 26px rgba(201, 162, 39, 0.6), 0 10px 22px rgba(0, 0, 0, 0.35);
+  text-shadow: none;
 }
+.hero .btn {
+  background: linear-gradient(120deg, var(--gold) 0%, var(--gold-bright) 50%, var(--gold) 100%);
+  color: #1a1148;
+  font-weight: bold;
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 24px rgba(201, 162, 39, 0.55);
+}
+.hero .btn:hover {
+  color: #0d0d2b;
+  box-shadow: 0 0 36px rgba(245, 215, 110, 0.8), 0 12px 26px rgba(0, 0, 0, 0.4);
+}
+
+/* Email list signup */
+.signup {
+  border: 1px solid var(--line);
+  background: linear-gradient(165deg, rgba(42, 26, 110, 0.88), rgba(23, 16, 64, 0.85));
+  box-shadow: 0 0 30px rgba(201, 162, 39, 0.22), 0 14px 32px rgba(0, 0, 0, 0.35);
+}
+.signup h3 { font-size: 1.3rem; }
+.signup-form {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0 12px;
+}
+.signup-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.95rem;
+  letter-spacing: 0.05em;
+  color: var(--gold-soft);
+}
+.signup-form input[type="text"],
+.signup-form input[type="email"],
+.signup-form input[type="tel"] {
+  font: inherit;
+  color: var(--ink);
+  background: rgba(5, 5, 20, 0.65);
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  padding: 12px 14px;
+  width: 100%;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.signup-form input::placeholder { color: var(--muted); }
+.signup-form input:focus {
+  outline: none;
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 14px rgba(201, 162, 39, 0.45);
+}
+.signup-form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.signup-btn {
+  font: inherit;
+  cursor: pointer;
+  justify-self: start;
+  background: linear-gradient(120deg, var(--gold) 0%, var(--gold-bright) 50%, var(--gold) 100%);
+  color: #1a1148;
+  font-weight: bold;
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 22px rgba(201, 162, 39, 0.5);
+}
+.signup-btn:hover { color: #0d0d2b; box-shadow: 0 0 34px rgba(245, 215, 110, 0.75); }
 
 /* Lesson template */
 .video-slot {
-  border: 1.5px dashed var(--gold);
+  border: 1.5px dashed rgba(201, 162, 39, 0.65);
   background:
-    radial-gradient(ellipse 65% 90% at 20% 15%, rgba(124, 58, 237, 0.4), transparent 60%),
-    radial-gradient(ellipse 55% 80% at 82% 85%, rgba(37, 99, 235, 0.4), transparent 60%),
+    radial-gradient(ellipse 65% 90% at 20% 15%, rgba(124, 58, 237, 0.42), transparent 60%),
+    radial-gradient(ellipse 55% 80% at 82% 85%, rgba(37, 99, 235, 0.42), transparent 60%),
     #0a0a26;
   color: var(--gold-soft);
-  border-radius: 12px;
-  padding: 56px 20px;
+  border-radius: 14px;
+  padding: 60px 20px;
   text-align: center;
-  margin-bottom: 22px;
+  margin-bottom: 24px;
   font-size: 1.05rem;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
+  box-shadow: inset 0 0 50px rgba(3, 3, 12, 0.6);
 }
 .lesson-nav {
   display: flex;
@@ -248,25 +446,44 @@ p { margin: 0 0 14px; }
   background: rgba(5, 5, 20, 0.66);
   border: 1px solid var(--line-soft);
   border-left: 5px solid var(--gold);
-  border-radius: 8px;
-  padding: 16px 20px;
-  margin: 30px 0;
+  border-radius: 10px;
+  padding: 18px 22px;
+  margin: 32px 0;
   font-size: 0.95rem;
   color: var(--ink-soft);
+  box-shadow: inset 0 0 30px rgba(3, 3, 12, 0.5);
 }
 .disclaimer strong { color: var(--gold-soft); }
 .site-footer {
   border-top: 1px solid var(--line-soft);
-  margin-top: 26px;
-  padding: 18px 20px 30px;
+  margin-top: 28px;
+  padding: 22px 20px 34px;
   color: var(--muted);
   font-size: 0.9rem;
   text-align: center;
 }
+.site-footer .wrap::before {
+  content: "✦  ✦  ✦";
+  display: block;
+  margin-bottom: 14px;
+  color: var(--gold);
+  font-size: 0.72rem;
+  letter-spacing: 0.6em;
+  text-shadow: 0 0 10px rgba(201, 162, 39, 0.7);
+}
 
 @media (max-width: 640px) {
   .main-nav a { margin-left: 0; margin-right: 14px; }
-  h1 { font-size: 1.65rem; }
-  .hero { padding: 26px 18px; }
-  main { padding: 26px 16px 10px; }
+  h1 { font-size: 1.7rem; }
+  .hero { padding: 34px 20px 30px; }
+  .hero h1 { font-size: 2rem; }
+  .hero .tagline { letter-spacing: 0.18em; }
+  main { padding: 28px 18px 12px; }
+  h2 { font-size: 1.28rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body, body::before, body::after, main, .hero::before { animation: none; }
+  html { scroll-behavior: auto; }
+  .card, .btn { transition: none; }
 }
