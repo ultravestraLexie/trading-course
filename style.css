@@ -1,35 +1,35 @@
 /* Ultra Vestra — Trading Course Site
-   WHITE + GOLD THEME (owner's order 2026-12-30): "Make the website
-   white in, yellow almost gold like." Clean white ground, warm gold
-   and yellow-gold accents, elegant serif headlines, gold hairlines,
-   soft warm shadows. Pure CSS — no images, no people anywhere on
-   this site. Replaces the 2026-12-29 galaxy theme at the owner's
-   word; structure and class names unchanged so every page restyles
-   from this one file. */
+   WHITE + PURPLE THEME (owner's order 2026-12-30): "Make them color
+   white and purple, make it beautiful." Clean white ground, rich
+   purple accents, elegant serif headlines, lavender hairlines, soft
+   purple shadows. The yellow action buttons and the red urgency bar
+   stay — the owner's own calls, and the punch in his example design.
+   Accent variables keep their original names (--gold*) so every page
+   restyles from this one file; their values are now purples. */
 
 :root {
   --paper: #ffffff;
-  --paper-warm: #fffdf4;
+  --paper-warm: #fdfbff;
   --panel: #ffffff;
-  --panel-soft: #fffaf0;
-  --wash-gold: rgba(245, 215, 110, 0.16);
-  --wash-yellow: rgba(252, 211, 77, 0.12);
-  --gold: #c9a227;
-  --gold-bright: #e9bc3f;
-  --gold-soft: #b98a1c;
-  --gold-deep: #8f6b0d;
+  --panel-soft: #f7f4ff;
+  --wash-gold: rgba(167, 139, 250, 0.15);
+  --wash-yellow: rgba(196, 181, 253, 0.12);
+  --gold: #7c3aed;
+  --gold-bright: #a78bfa;
+  --gold-soft: #6d28d9;
+  --gold-deep: #4c1d95;
   --ink: #23202b;
   --ink-soft: #45404f;
   --muted: #7a7488;
-  --line: rgba(201, 162, 39, 0.55);
-  --line-soft: rgba(201, 162, 39, 0.28);
+  --line: rgba(124, 58, 237, 0.5);
+  --line-soft: rgba(124, 58, 237, 0.25);
 }
 
 * { box-sizing: border-box; }
 
 html { background: var(--paper); scroll-behavior: smooth; }
 
-::selection { background: rgba(245, 215, 110, 0.85); color: #2a1e00; }
+::selection { background: rgba(196, 181, 253, 0.85); color: #2a1065; }
 
 body {
   margin: 0;
@@ -43,7 +43,7 @@ body {
     radial-gradient(ellipse 55% 40% at 88% 18%, var(--wash-yellow), transparent 65%),
     radial-gradient(ellipse 50% 38% at 78% 88%, var(--wash-gold), transparent 65%),
     radial-gradient(ellipse 45% 35% at 8% 82%, var(--wash-yellow), transparent 65%),
-    linear-gradient(180deg, #ffffff 0%, var(--paper-warm) 55%, #fffaf0 100%);
+    linear-gradient(180deg, #ffffff 0%, var(--paper-warm) 55%, #f7f4ff 100%);
   background-attachment: fixed;
   position: relative;
 }
@@ -65,7 +65,7 @@ a:focus-visible, .btn:focus-visible {
   color: var(--ink);
   padding: 20px 20px;
   border-bottom: 2px solid var(--gold);
-  box-shadow: 0 1px 0 rgba(245, 215, 110, 0.5), 0 10px 30px rgba(201, 162, 39, 0.12);
+  box-shadow: 0 1px 0 rgba(196, 181, 253, 0.5), 0 10px 30px rgba(124, 58, 237, 0.1);
 }
 .site-header .wrap {
   max-width: 980px;
@@ -112,7 +112,7 @@ main {
   background: linear-gradient(180deg, #ffffff, var(--panel) 120px);
   border: 1px solid var(--line-soft);
   border-radius: 16px;
-  box-shadow: 0 18px 44px rgba(201, 162, 39, 0.14), 0 4px 14px rgba(35, 32, 43, 0.05);
+  box-shadow: 0 18px 44px rgba(124, 58, 237, 0.12), 0 4px 14px rgba(35, 32, 43, 0.05);
   position: relative;
   overflow: hidden;
   animation: rise 0.9s ease both;
@@ -164,17 +164,17 @@ p { margin: 0 0 14px; }
 /* Hero — bright white card with warm gold light */
 .hero {
   background:
-    radial-gradient(ellipse 70% 90% at 15% 10%, rgba(245, 215, 110, 0.35), transparent 60%),
-    radial-gradient(ellipse 60% 80% at 85% 90%, rgba(252, 211, 77, 0.28), transparent 60%),
-    radial-gradient(ellipse 55% 70% at 80% 15%, rgba(233, 188, 63, 0.22), transparent 60%),
-    linear-gradient(160deg, #ffffff 0%, var(--paper-warm) 55%, #fff6dd 100%);
+    radial-gradient(ellipse 70% 90% at 15% 10%, rgba(167, 139, 250, 0.32), transparent 60%),
+    radial-gradient(ellipse 60% 80% at 85% 90%, rgba(196, 181, 253, 0.28), transparent 60%),
+    radial-gradient(ellipse 55% 70% at 80% 15%, rgba(139, 92, 246, 0.2), transparent 60%),
+    linear-gradient(160deg, #ffffff 0%, var(--paper-warm) 55%, #f1ebff 100%);
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 54px 38px 46px;
   margin-bottom: 32px;
   text-align: center;
-  box-shadow: 0 14px 38px rgba(201, 162, 39, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  box-shadow: 0 14px 38px rgba(109, 40, 217, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   position: relative;
   overflow: hidden;
 }
@@ -219,18 +219,18 @@ p { margin: 0 0 14px; }
   border-radius: 14px;
   padding: 22px 24px;
   margin-bottom: 18px;
-  box-shadow: 0 8px 22px rgba(201, 162, 39, 0.1), 0 2px 6px rgba(35, 32, 43, 0.04);
+  box-shadow: 0 8px 22px rgba(124, 58, 237, 0.09), 0 2px 6px rgba(35, 32, 43, 0.04);
   transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
 .card:hover {
   transform: translateY(-3px);
   border-color: var(--line);
-  box-shadow: 0 14px 30px rgba(201, 162, 39, 0.2), 0 4px 10px rgba(35, 32, 43, 0.05);
+  box-shadow: 0 14px 30px rgba(124, 58, 237, 0.18), 0 4px 10px rgba(35, 32, 43, 0.05);
 }
 .card h3 { margin-top: 0; color: var(--gold-deep); }
 .module-slot {
-  border: 1.5px dashed rgba(201, 162, 39, 0.65);
-  background: linear-gradient(165deg, #fffdf4, #fff8e6);
+  border: 1.5px dashed rgba(124, 58, 237, 0.55);
+  background: linear-gradient(165deg, #fdfbff, #f4f1ff);
 }
 .slot-note {
   color: var(--muted);
@@ -378,7 +378,7 @@ p { margin: 0 0 14px; }
   width: 100%;
   border-radius: 14px;
   border: 1px solid var(--line);
-  box-shadow: 0 18px 44px rgba(201, 162, 39, 0.22), 0 4px 12px rgba(35, 32, 43, 0.06);
+  box-shadow: 0 18px 44px rgba(109, 40, 217, 0.2), 0 4px 12px rgba(35, 32, 43, 0.06);
   margin-bottom: 20px;
   background: #ffffff;
 }
@@ -395,7 +395,7 @@ p { margin: 0 0 14px; }
 .yc-yes {
   font-size: 2.05em;
   font-weight: 900;
-  background: linear-gradient(180deg, #f7d774 0%, var(--gold) 55%, #b97f16 100%);
+  background: linear-gradient(180deg, #c4b5fd 0%, var(--gold) 55%, #5b21b6 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -544,11 +544,11 @@ p { margin: 0 0 14px; }
 
 /* Lesson template */
 .video-slot {
-  border: 1.5px dashed rgba(201, 162, 39, 0.65);
+  border: 1.5px dashed rgba(124, 58, 237, 0.55);
   background:
-    radial-gradient(ellipse 65% 90% at 20% 15%, rgba(245, 215, 110, 0.4), transparent 60%),
-    radial-gradient(ellipse 55% 80% at 82% 85%, rgba(252, 211, 77, 0.35), transparent 60%),
-    #fffdf4;
+    radial-gradient(ellipse 65% 90% at 20% 15%, rgba(167, 139, 250, 0.35), transparent 60%),
+    radial-gradient(ellipse 55% 80% at 82% 85%, rgba(196, 181, 253, 0.32), transparent 60%),
+    #fdfbff;
   color: var(--gold-deep);
   border-radius: 14px;
   padding: 60px 20px;
