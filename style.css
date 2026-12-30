@@ -367,6 +367,30 @@ p { margin: 0 0 14px; }
   box-shadow: 0 0 36px rgba(245, 215, 110, 0.8), 0 12px 26px rgba(0, 0, 0, 0.4);
 }
 
+/* What you'll learn / what you're signing up for — check lists */
+.learn-list { margin: 12px 0 8px; padding-left: 4px; list-style: none; }
+.learn-list li {
+  margin-bottom: 10px;
+  padding-left: 30px;
+  position: relative;
+  color: var(--ink-soft);
+}
+.learn-list li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0.05em;
+  color: var(--gold-bright);
+  font-weight: bold;
+  text-shadow: 0 0 10px rgba(245, 215, 110, 0.8);
+}
+.learn-list strong { color: var(--ink); }
+.cost-list li::before {
+  content: "✕";
+  color: #f0a6c8;
+  text-shadow: 0 0 10px rgba(236, 72, 153, 0.7);
+}
+
 /* Email list signup */
 .signup {
   border: 1px solid var(--line);
