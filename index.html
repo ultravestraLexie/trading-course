@@ -23,6 +23,8 @@
 <main class="wrap">
 
   <section class="hero">
+    <video class="hero-video" id="heroVideo" controls preload="none" poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1280' height='720'%3E%3Crect width='1280' height='720' fill='%23000000'/%3E%3Ctext x='640' y='330' font-family='Georgia,serif' font-size='72' font-weight='bold' fill='%23e8b84b' text-anchor='middle'%3ETHE YES CHALLENGE%3C/text%3E%3Ctext x='640' y='395' font-family='Georgia,serif' font-size='30' fill='%23eef0f8' text-anchor='middle'%3ESix months. One commitment.%3C/text%3E%3Ccircle cx='640' cy='490' r='42' fill='none' stroke='%23e8b84b' stroke-width='4'/%3E%3Cpath d='M622 462 L672 490 L622 518 Z' fill='%23e8b84b'/%3E%3C/svg%3E"></video>
+    <p class="hero-kicker">6-MONTH PROGRAM &bull; NO TURNING BACK</p>
     <h1>THE YES CHALLENGE</h1>
     <p class="tagline">From Beginner to Independent Trader</p>
     <p class="hero-line">Becoming the trader you dream of is up to you.</p>
@@ -186,5 +188,28 @@
   </div>
 </footer>
 
+<script>
+(function () {
+  var v = document.getElementById('heroVideo');
+  if (!v) return;
+  var N = 6, parts = [], done = 0;
+  function go() {
+    try {
+      var bin = atob(parts.join('')), len = bin.length, bytes = new Uint8Array(len);
+      for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      v.src = URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' }));
+      v.preload = 'auto';
+    } catch (e) { /* video stays on its poster */ }
+  }
+  for (var k = 0; k < N; k++) {
+    (function (idx) {
+      fetch('video-data/chunk-' + (idx < 10 ? '0' : '') + idx + '.txt')
+        .then(function (r) { return r.text(); })
+        .then(function (t) { parts[idx] = t.replace(/\s+/g, ''); done++; if (done === N) go(); })
+        .catch(function () {});
+    })(k);
+  }
+})();
+</script>
 </body>
 </html>
