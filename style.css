@@ -306,23 +306,62 @@ p { margin: 0 0 14px; }
   color: #c2517d;
 }
 
-/* Before & After comparison */
-.ba-grid {
+/* Before & After comparison — white and purple table like the owner's
+   picture (2026-12-30): white Before column, purple After column,
+   yellow arrow circles on the divider. */
+.ba-table {
+  border: 2px solid #d9d2f5;
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 18px;
+  box-shadow: 0 16px 36px rgba(76, 29, 149, 0.18);
+  background: #ffffff;
+}
+.ba-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 18px;
-  margin-bottom: 18px;
+  position: relative;
 }
-.ba-col { margin-bottom: 0; }
-.ba-col h3 { font-size: 1.3rem; text-align: center; letter-spacing: 0.06em; }
-.ba-after {
-  border-color: var(--line);
-  background: linear-gradient(165deg, #fff8e1, #ffedb3);
-  box-shadow: 0 12px 28px rgba(201, 162, 39, 0.22);
+.ba-row + .ba-row { border-top: 1px solid #e3ddf7; }
+.ba-cell { padding: 20px 26px; font-size: 1.08rem; line-height: 1.5; }
+.ba-before { background: #ffffff; color: #4c1d95; padding-right: 44px; }
+.ba-after-cell {
+  background: linear-gradient(160deg, #6d28d9 0%, #4c1d95 55%, #3b1470 100%);
+  color: #ffffff;
+  padding-left: 44px;
 }
-.ba-after h3 { color: var(--gold-deep); }
+.ba-head .ba-cell { padding-top: 24px; padding-bottom: 20px; }
+.ba-head .ba-before { background: #f4f1ff; }
+.ba-head h3 { margin: 0 0 2px; font-size: 1.65rem; letter-spacing: 0.01em; }
+.ba-head .ba-before h3 { color: #23202b; }
+.ba-head .ba-after-cell h3 { color: #ffffff; }
+.ba-head p { margin: 0; font-size: 1rem; }
+.ba-head .ba-before p { color: #45404f; }
+.ba-head .ba-after-cell p { color: #e6e0ff; }
+.ba-arrow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffe45e, #ffc61a);
+  color: #1d1500;
+  font-weight: 900;
+  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(255, 198, 26, 0.5);
+  z-index: 2;
+}
 @media (max-width: 640px) {
-  .ba-grid { grid-template-columns: 1fr; }
+  .ba-cell { padding: 14px 16px; font-size: 0.98rem; }
+  .ba-before { padding-right: 30px; }
+  .ba-after-cell { padding-left: 30px; }
+  .ba-head h3 { font-size: 1.25rem; }
+  .ba-arrow { width: 32px; height: 32px; font-size: 1rem; }
 }
 .no-guarantee {
   border: 1px solid var(--line);
@@ -440,6 +479,14 @@ p { margin: 0 0 14px; }
 }
 .risk-box h3 { color: #ffd21f; }
 .risk-box p { color: #e6e0ff; }
+
+/* Purple lists (owner's order 2026-12-30): the named sections' lists —
+   What you'll learn, Before joining, After completing the program,
+   Here's exactly what you're signing up for, and the costing-you list —
+   run in purple, words and markers both. */
+.purple-list li { color: #4c1d95; }
+.purple-list li strong { color: #3b1470; }
+.purple-list li::before { color: #7c3aed; }
 
 /* Email list signup */
 .signup {
