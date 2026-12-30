@@ -419,6 +419,13 @@ p { margin: 0 0 14px; }
   font-size: 0.98rem;
 }
 .no-guarantee strong { color: var(--gold-soft); }
+.hero-sub {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.final-cta { text-align: center; }
+.final-cta h3 { font-size: 1.5rem; }
 .hero-line {
   font-family: Georgia, "Times New Roman", serif;
   font-size: 1.45rem;
