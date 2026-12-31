@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultra Vestra — Trading Simulator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <div class="brand">ULTRA&nbsp;VESTRA</div>
+    <div class="brand-sub">TRADING SIMULATOR</div>
+    <div class="brand-note">The Professional Markets Mastery Program — practice room</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <p class="disclaimer">Simulator — practice only. No real capital. Education only — results in simulation do not predict real trading.</p>
+
+  <!-- ============ SESSION SETUP ============ -->
+  <section class="panel" id="setupPanel">
+    <h2>1 · Set up your session</h2>
+    <div class="grid">
+      <label>Market condition
+        <select id="condSel">
+          <option value="Trend">Trend Day</option>
+          <option value="Range">Range Day</option>
+          <option value="Panic">Panic Day</option>
+        </select>
+      </label>
+      <label>Volatility
+        <select id="volSel">
+          <option value="Calm">Calm</option>
+          <option value="Normal" selected>Normal</option>
+          <option value="Wild">Wild</option>
+        </select>
+      </label>
+      <label>Announcement event
+        <select id="anncSel">
+          <option value="Off" selected>Off</option>
+          <option value="On">On</option>
+        </select>
+      </label>
+      <label>Simulated account size ($)
+        <input type="number" id="acctInput" value="10000" min="100" step="100">
+      </label>
+      <fieldset class="risk-field">
+        <legend>Risk per trade (locked by the training rule)</legend>
+        <label class="radio"><input type="radio" name="riskPct" value="0.0025"> 0.25% of equity</label>
+        <label class="radio"><input type="radio" name="riskPct" value="0.005" checked> 0.50% of equity</label>
+      </fieldset>
+      <label>Daily loss limit (% of starting equity)
+        <input type="number" id="limitInput" value="2" min="0.5" max="20" step="0.5">
+      </label>
+    </div>
+    <button class="btn gold" id="startBtn">Start Session</button>
+    <span class="hint">Settings apply when a session starts. Use “New Session” during play to restart with the settings above.</span>
+  </section>
+
+  <!-- ============ CHART & REPLAY ============ -->
+  <section class="panel">
+    <div class="chart-head">
+      <h2>2 · The chart</h2>
+      <div id="sessionLabel" class="session-label">No session running</div>
+    </div>
+    <canvas id="chart" width="920" height="430"></canvas>
+    <div id="anncBanner" class="banner">⚠ ANNOUNCEMENT RELEASED — spreads wide, stops can slip</div>
+    <div class="replay-bar">
+      <button class="btn" id="btnPlay">▶ Play</button>
+      <button class="btn" id="btnStep">Step ⏭</button>
+      <label class="speed">Speed
+        <select id="speedSel">
+          <option value="1" selected>1x</option>
+          <option value="2">2x</option>
+          <option value="4">4x</option>
+        </select>
+      </label>
+      <button class="btn" id="btnNew">↺ New Session</button>
+      <span id="candleInfo" class="candle-info">Candle 0 / 120</span>
+      <span id="priceNow" class="price-now">Price: —</span>
+    </div>
+    <div id="sessionMsg" class="session-msg"></div>
+    <div class="stats-bar">
+      <div class="stat"><span>Equity</span><strong id="stEquity">—</strong></div>
+      <div class="stat"><span>Realized P&amp;L</span><strong id="stRealized">—</strong></div>
+      <div class="stat"><span>Open P&amp;L</span><strong id="stOpen">—</strong></div>
+      <div class="stat"><span>Drawdown from peak</span><strong id="stDD">—</strong></div>
+      <div class="stat"><span>Trades taken</span><strong id="stTrades">0</strong></div>
+    </div>
+  </section>
+
+  <!-- ============ TRADE PANEL ============ -->
+  <section class="panel" id="tradePanel">
+    <h2>3 · Pre-trade checklist &amp; order</h2>
+    <p class="hint">No order can be placed until every field is complete. Position size is <strong>computed from your risk rule</strong> — it is never typed.</p>
+    <div class="grid">
+      <label>Setup (required)
+        <select id="setupSel">
+          <option value="">— choose your setup —</option>
+          <option>Breakout of a level</option>
+          <option>Pullback to support / resistance</option>
+          <option>Trend continuation</option>
+          <option>Reversal at a level</option>
+          <option>Range bounce</option>
+        </select>
+      </label>
+      <label>Setup note (optional)
+        <input type="text" id="setupNote" placeholder="e.g. break of the morning high">
+      </label>
+      <label>Confirmation (required)
+        <select id="confSel">
+          <option value="">— choose your confirmation —</option>
+          <option>Candle closed in my direction</option>
+          <option>Second candle confirms</option>
+          <option>Retest of the level held</option>
+          <option>Range expanding in my direction</option>
+        </select>
+      </label>
+      <label>Stop loss price (required)
+        <input type="number" id="stopInput" step="0.01" placeholder="must be on the loss side">
+      </label>
+      <label>Exit target price (required)
+        <input type="number" id="targetInput" step="0.01" placeholder="must be on the profit side">
+      </label>
+    </div>
+    <div id="previewBox" class="preview">Fill in the checklist to see your computed size and planned loss.</div>
+    <div class="order-bar">
+      <button class="btn long" id="btnLong">▲ Buy / Long</button>
+      <button class="btn short" id="btnShort">▼ Sell / Short</button>
+      <button class="btn" id="btnClose" disabled>Close Position</button>
+    </div>
+    <div id="tradeMsg" class="trade-msg"></div>
+    <div id="posBox" class="pos-box">No open position.</div>
+  </section>
+
+  <!-- ============ JOURNAL ============ -->
+  <section class="panel">
+    <h2>4 · Trade journal</h2>
+    <div class="table-wrap">
+      <table id="journalTable">
+        <thead>
+          <tr>
+            <th>#</th><th>Direction</th><th>Entry</th><th>Stop</th><th>Target</th>
+            <th>Exit</th><th>Size</th><th>Result $</th><th>Result R</th><th>Exit type</th><th>Rule check</th>
+          </tr>
+        </thead>
+        <tbody id="journalBody">
+          <tr><td colspan="11" class="empty">No closed trades yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ REPORT CARD ============ -->
+  <section class="panel">
+    <h2>5 · Report card</h2>
+    <button class="btn gold" id="btnGrade">End Session &amp; Grade</button>
+    <div id="reportCard" class="report-card" hidden></div>
+  </section>
+
+  <footer>
+    <p>Simulator — practice only. No real capital. Education only — results in simulation do not predict real trading.</p>
+    <p class="foot-sub">Ultra Vestra · The Professional Markets Mastery Program</p>
+  </footer>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>
