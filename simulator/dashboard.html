@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultra Vestra — Performance Dashboard</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  canvas#equityChart{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px}
+  .legend{font-size:13px;color:var(--muted);margin-top:6px}
+  .legend .sw{display:inline-block;width:22px;height:3px;vertical-align:middle;margin:0 6px 0 14px}
+  .legend .sw:first-child{margin-left:0}
+  .viol-total{font-size:16px;color:var(--navy);margin-bottom:8px}
+  ul.breakdown{margin:6px 0;padding-left:20px}
+  ul.breakdown li{margin:3px 0}
+  .market-events{background:#fbfcfe;border:1px solid var(--line);border-radius:8px;padding:9px 14px;font-size:14px}
+  .gate-light{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+  .gate-light:last-of-type{border-bottom:none}
+  .light-dot{font-size:22px;line-height:1.1}
+  .light-pass{color:var(--green)}
+  .light-fail{color:var(--red)}
+  .light-unproven{color:var(--gold)}
+  .gate-title{font-weight:800;color:var(--navy);letter-spacing:.6px}
+  .gate-detail{font-size:14px;color:var(--ink)}
+  .verdict{margin-top:14px;border-radius:8px;padding:12px 16px;font-size:15.5px;font-weight:700}
+  .verdict-ready{background:#e9f7ef;border:2px solid var(--green);color:#0d5c31}
+  .verdict-not{background:#fdf3e3;border:2px solid var(--gold);color:var(--navy)}
+  .standard{background:var(--gold-light);border:1px solid var(--gold);border-radius:8px;padding:10px 14px;font-size:14px}
+  .eval-sec{font-weight:800;color:var(--navy);letter-spacing:.6px;margin:14px 0 4px}
+  .eval-sec:first-of-type{margin-top:4px}
+  #evalAssignment{font-size:15.5px;font-weight:600;color:var(--navy);background:#fffdf4;border:1px dashed var(--gold);border-radius:8px;padding:10px 14px}
+  #evalVerdict{font-size:15.5px}
+  .pos{color:var(--green);font-weight:700}
+  .neg{color:var(--red);font-weight:700}
+  .export-bar{display:flex;gap:10px;flex-wrap:wrap}
+  .btn.danger{background:var(--red)}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <div class="brand">ULTRA&nbsp;VESTRA</div>
+    <div class="brand-sub">PERFORMANCE DASHBOARD</div>
+    <div class="brand-note">The Professional Markets Mastery Program — your record, your process, your gate</div>
+    <div class="brand-note"><a href="index.html" style="color:#f3e5c3;font-weight:700">← Back to the Trading Simulator</a></div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <p class="disclaimer">Simulator — practice only. No real capital. Education only — results in simulation do not predict real trading.</p>
+
+  <p style="font-size:15.5px;color:var(--navy)"><strong>This dashboard measures how you trade, not just what you made.</strong>
+  Every closed trade and every graded session in the simulator is saved on this device and read here:
+  win rate, average risk/reward, rule violations, drawdown and consistency — the record you must show before you graduate.</p>
+
+  <!-- ============ EMPTY STATE ============ -->
+  <section class="panel" id="emptyState" hidden>
+    <h2>No record yet</h2>
+    <p>There are no saved simulator trades or graded sessions on this device yet. Run a session in the
+    <a href="index.html">Trading Simulator</a>, close some trades, and press “End Session &amp; Grade” —
+    your record builds itself, and this dashboard reads it.</p>
+    <p><a href="index.html"><strong>Open the Trading Simulator →</strong></a></p>
+  </section>
+
+  <div id="dashMain" hidden>
+
+    <!-- ============ HEADLINE NUMBERS ============ -->
+    <section class="panel">
+      <h2>Your record so far</h2>
+      <div class="stats-bar" id="statGrid"></div>
+    </section>
+
+    <!-- ============ EQUITY CURVE ============ -->
+    <section class="panel">
+      <h2>Equity curve — every closed trade, in order</h2>
+      <canvas id="equityChart" width="920" height="360"></canvas>
+      <div class="legend">
+        <span class="sw" style="background:#0b2447"></span>Net $ (left scale, its own)
+        <span class="sw" style="background:#bf953f"></span>Net R (its own scale)
+      </div>
+      <p id="ddLine" style="margin-top:10px"></p>
+    </section>
+
+    <!-- ============ RULE VIOLATIONS ============ -->
+    <section class="panel">
+      <h2>Rule violations</h2>
+      <p class="standard"><strong>What counts as a rule violation:</strong> a trade closed by hand (a manual exit);
+      an order attempt the simulator refused — the checklist was incomplete, or the stop/target sat on the wrong side;
+      a session ended by the daily loss limit; or a closed trade whose checklist was incomplete or whose size did
+      not come from the rule. A slipped stop is a <strong>market event</strong>, not a violation — it is counted
+      separately and never held against you.</p>
+      <div id="violPanel" style="margin-top:12px"></div>
+    </section>
+
+    <!-- ============ CONSISTENCY ============ -->
+    <section class="panel">
+      <h2>Consistency — session by session</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Session</th><th>Trades</th><th>Net R</th><th>Process grade</th><th>Violations</th></tr>
+          </thead>
+          <tbody id="sessionBody"></tbody>
+        </table>
+      </div>
+      <ul id="consistSummary" style="margin:12px 0 0;padding-left:20px"></ul>
+    </section>
+
+    <!-- ============ GRADUATION GATE ============ -->
+    <section class="panel">
+      <h2>The graduation gate</h2>
+      <p class="standard"><strong>The program standard.</strong> Before you graduate, your combined simulator
+      record must pass all three lights: <strong>NOT LOSING</strong> — net R of 0 or better across the whole record.
+      <strong>REAL EDGE</strong> — expectancy above 0R per trade, proven on at least 30 closed trades; below 30 the
+      light reads NOT PROVEN YET, because an edge is never claimed on a small sample. <strong>CONSISTENT</strong> —
+      at least 60% of sessions end at net R of 0 or better, and rule violations stay at or below 1 per 10 trades.</p>
+      <div id="gateLights" style="margin-top:8px"></div>
+      <div id="gateVerdict"></div>
+    </section>
+
+    <!-- ============ WEEKLY EVALUATION ============ -->
+    <section class="panel">
+      <h2>Weekly evaluation</h2>
+      <p id="evalPeriod" class="hint" style="margin-left:0"></p>
+      <div class="eval-sec">KEEP DOING</div>
+      <ul id="evalKeep" style="margin:4px 0;padding-left:20px"></ul>
+      <div class="eval-sec">WORK ON</div>
+      <ul id="evalWork" style="margin:4px 0;padding-left:20px"></ul>
+      <div class="eval-sec">YOUR ASSIGNMENT</div>
+      <p id="evalAssignment"></p>
+      <div class="eval-sec">PROGRESS VERDICT</div>
+      <p id="evalVerdict"></p>
+      <button class="btn gold" id="copyEvalBtn">Copy evaluation message</button>
+      <span class="hint">One plain-text message — your weekly evaluation, ready to paste and send.</span>
+    </section>
+
+    <!-- ============ EXPORT ============ -->
+    <section class="panel">
+      <h2>Your record is yours — export it</h2>
+      <p class="hint" style="margin-left:0">There is no server and no account: your record lives in this browser.
+      Download it to show or send for your graduation review.</p>
+      <div class="export-bar">
+        <button class="btn" id="exportJsonBtn">Download record (JSON)</button>
+        <button class="btn" id="exportCsvBtn">Download record (CSV)</button>
+        <button class="btn danger" id="clearBtn">Clear my record</button>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    <p>Simulator — practice only. No real capital. Education only — results in simulation do not predict real trading.</p>
+    <p class="foot-sub">Ultra Vestra · The Professional Markets Mastery Program</p>
+  </footer>
+
+</div>
+<script src="dashboard.js"></script>
+</body>
+</html>
