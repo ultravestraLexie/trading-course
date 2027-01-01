@@ -61,9 +61,36 @@ from `file://`.
   student followed the rules. A profitable session that broke the rules does
   not grade well; a losing session that followed them can.
 
+## The Performance Dashboard
+
+Every closed trade and every graded session is saved in the browser
+(localStorage, key `uv-sim-records-v1`) and read by the **Performance
+Dashboard** (`dashboard.html`). The dashboard measures the process, not
+just the profit: win rate, average win/loss and realized risk/reward,
+expectancy, the equity curve and max drawdown, **rule violations**
+(manual exits, refused order attempts, daily-limit sessions, trades
+whose checklist or sizing broke the rule — slipped stops are market
+events, never violations), and **consistency** across sessions.
+
+It is also the **pre-graduation gate**. Three lights, one program
+standard: **NOT LOSING** (net R ≥ 0 across the whole record), **REAL
+EDGE** (expectancy above 0 on at least 30 closed trades — below that
+the light reads NOT PROVEN YET), and **CONSISTENT** (at least 60% of
+sessions at net R ≥ 0, and no more than 1 violation per 10 trades).
+The verdict reads READY TO GRADUATE only when all three pass. A
+**Weekly Evaluation** panel turns the most recent 7 days of the record
+(or all sessions so far) into a written evaluation — keep doing, work
+on, one assignment, and a progress verdict — with a one-click copy of
+the evaluation as a plain-text message. The full record exports as
+JSON or CSV for graduation review; there is no server.
+
 ## Files
 
-- `index.html` — the page
+- `index.html` — the simulator page
+- `dashboard.html` — the Performance Dashboard page
 - `style.css` — course branding (white, navy, gold)
 - `app.js` — scenario engine, replay, checklist, sizing, risk enforcement,
-  journal and report card (no dependencies, no network calls)
+  journal and report card, plus the saved-records store the dashboard
+  reads (no dependencies, no network calls)
+- `dashboard.js` — dashboard statistics, equity curve, graduation gate
+  and weekly evaluation (no dependencies, no network calls)

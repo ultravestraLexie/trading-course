@@ -115,8 +115,59 @@ if (typeof document !== 'undefined') {
     blocks: { incomplete: 0, wrongSide: 0 },
     slipRand: null,
     anncTradesTouched: 0,   // closed trades that were open during the announcement window
-    slippedCount: 0
+    slippedCount: 0,
+    sessionId: null,        // id of the running session, stamped onto saved records
+    lastGradeKey: null      // guards against saving the same graded session twice
   };
+
+  /* ---------- saved records (Performance Dashboard) ----------
+   * Every closed trade and every graded session is appended to a record in
+   * localStorage under 'uv-sim-records-v1' = {trades: [], sessions: []}.
+   * The dashboard reads this record. Storage is best-effort only: every
+   * write is wrapped so a full or blocked localStorage can never break
+   * the simulator. */
+
+  const RECORDS_KEY = 'uv-sim-records-v1';
+
+  function loadRecords() {
+    try {
+      const raw = localStorage.getItem(RECORDS_KEY);
+      if (!raw) return { trades: [], sessions: [] };
+      const rec = JSON.parse(raw);
+      if (!rec || !Array.isArray(rec.trades) || !Array.isArray(rec.sessions)) {
+        return { trades: [], sessions: [] };
+      }
+      return rec;
+    } catch (e) {
+      return { trades: [], sessions: [] };
+    }
+  }
+
+  function saveRecords(rec) {
+    try {
+      localStorage.setItem(RECORDS_KEY, JSON.stringify(rec));
+    } catch (e) { /* storage full or blocked — the session continues regardless */ }
+  }
+
+  function recordTrade(entry) {
+    try {
+      const rec = loadRecords();
+      const copy = {};
+      for (const k in entry) copy[k] = entry[k];
+      copy.sessionId = state.sessionId || 'unknown';
+      copy.ts = new Date().toISOString();
+      rec.trades.push(copy);
+      saveRecords(rec);
+    } catch (e) { /* never let record-keeping break a trade */ }
+  }
+
+  function recordSession(summary) {
+    try {
+      const rec = loadRecords();
+      rec.sessions.push(summary);
+      saveRecords(rec);
+    } catch (e) { /* never let record-keeping break grading */ }
+  }
 
   /* ---------- session lifecycle ---------- */
 
@@ -158,6 +209,8 @@ if (typeof document !== 'undefined') {
     state.blocks = { incomplete: 0, wrongSide: 0 };
     state.anncTradesTouched = 0;
     state.slippedCount = 0;
+    state.sessionId = 's' + Date.now().toString(36) + Math.floor(Math.random() * 1679616).toString(36);
+    state.lastGradeKey = null;
     stopPlay();
     $('reportCard').hidden = true;
     $('anncBanner').classList.remove('show');
@@ -294,6 +347,7 @@ if (typeof document !== 'undefined') {
       sizeByRule: pos.sizeByRule,
       plannedLoss: pos.plannedLoss
     });
+    recordTrade(state.journal[state.journal.length - 1]);
     state.position = null;
     markEquity();
     renderJournal();
@@ -604,6 +658,26 @@ if (typeof document !== 'undefined') {
     if (n === 0) score = 0;
     score = Math.max(0, Math.min(100, score));
     const letter = n === 0 ? '—' : (score >= 90 ? 'A' : (score >= 75 ? 'B' : (score >= 60 ? 'C' : 'Needs work')));
+
+    // Save the session summary for the Performance Dashboard. The grade key
+    // keeps a repeated press of the grade button (with no new trades since)
+    // from saving the same session twice.
+    const gradeKey = (state.sessionId || '') + '|' + n + '|' + score + '|' + netR.toFixed(4);
+    if (state.lastGradeKey !== gradeKey) {
+      state.lastGradeKey = gradeKey;
+      recordSession({
+        id: state.sessionId || 'unknown',
+        date: new Date().toISOString(),
+        settings: state.settings,
+        trades: n, wins: wins, losses: losses,
+        netR: netR, netDollars: net$,
+        maxDD: state.maxDD, maxDDPct: state.maxDDPct,
+        score: score, letter: letter,
+        blocks: { incomplete: state.blocks.incomplete, wrongSide: state.blocks.wrongSide },
+        locked: state.locked,
+        slippedCount: state.slippedCount
+      });
+    }
 
     const rc = $('reportCard');
     rc.hidden = false;
