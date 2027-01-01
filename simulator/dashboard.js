@@ -6,33 +6,58 @@
  * process behind the results: win rate, average risk/reward, rule
  * violations, drawdown and consistency. It is the pre-graduation gate:
  * before a student graduates, the combined record must show they are
- * not losing, whether they have a real edge, and whether they are
- * consistent. This dashboard measures how you trade, not just what
- * you made.
+ * not losing, whether they have an edge demonstrated in simulation,
+ * whether they are consistent, that the record spans at least four
+ * weeks of observed practice, and that drawdown stayed controlled.
+ * This dashboard measures how you trade, not just what you made.
  *
  * Simulator — practice only. No real capital. Education only — results
  * in simulation do not predict real trading.
  */
 
 /* =====================================================================
- * GRADUATION GATE — THE PROGRAM STANDARD
- * These three thresholds are the whole gate. They are printed on the
- * dashboard page exactly as they stand here.
+ * GRADUATION GATE — THE PROGRAM STANDARD (Ultra's ruling, 2027-01-01)
+ * These thresholds are the whole gate — five lights. They are printed
+ * on the dashboard page exactly as they stand here.
+ *
+ * BOTH OPEN VALUES WERE SETTLED BY ULTRA VESTRA ON 2027-01-01:
+ *   (1) GATE_MAX_DD_PCT below — the drawdown cap is confirmed at 10%.
+ *   (2) GATE.CONSISTENCY_BASIS — "80% clean sessions" means 'clean':
+ *       sessions with zero rule violations.
  * ===================================================================== */
+
+// (e) DRAWDOWN CONTROL cap: the worst peak-to-trough fall on the equity
+// curve, as a % down from its peak, must stay at or below this.
+// Settled by Ultra Vestra on 2027-01-01: 10%.
+const GATE_MAX_DD_PCT = 10;
+
 const GATE = {
   // (a) NOT LOSING: net R across the whole record must be >= 0.
   // (b) REAL EDGE: expectancy per trade must be > 0 AND the sample must
   //     reach this many closed trades before an edge may be claimed.
-  MIN_TRADES_FOR_EDGE: 30,
-  // (c) CONSISTENT: at least this % of sessions end with net R >= 0 ...
-  MIN_NONLOSING_SESSION_PCT: 60,
+  MIN_TRADES_FOR_EDGE: 100,
+  // (c) CONSISTENT — what counts toward the session percentage:
+  //       'netR'  = sessions finishing net R >= 0
+  //       'clean' = sessions with zero rule violations
+  //     Settled by Ultra Vestra on 2027-01-01: 'clean'.
+  CONSISTENCY_BASIS: 'clean',
+  //     ... at least this % of sessions must meet that basis ...
+  MIN_CONSISTENCY_SESSION_PCT: 80,
   //     ... and rule violations stay at or below this rate.
-  MAX_VIOLATIONS_PER_10_TRADES: 1
+  MAX_VIOLATIONS_PER_20_TRADES: 1,
+  // (d) TIME: the record must span at least this many days from the
+  //     first recorded session/trade to the last — 4 weeks of observed
+  //     practice, even if 100 trades come sooner.
+  MIN_RECORD_SPAN_DAYS: 28,
+  // (e) DRAWDOWN CONTROL cap — mirrors GATE_MAX_DD_PCT above so the
+  //     whole gate reads from this one block.
+  MAX_DD_PCT: GATE_MAX_DD_PCT
 };
 
-// A weekly evaluation will not judge a process on fewer trades than this;
-// below it, the assignment is to build the sample first.
-const EVAL_MIN_SAMPLE = 15;
+// A weekly evaluation will not judge an edge on fewer trades than the
+// gate's own sample standard; below it, the assignment is to build the
+// sample first.
+const EVAL_MIN_SAMPLE = GATE.MIN_TRADES_FOR_EDGE;
 
 const RECORDS_KEY = 'uv-sim-records-v1';
 
@@ -181,6 +206,20 @@ function computeStats(records) {
     per10: 0
   };
   violations.per10 = n > 0 ? (violations.total / n) * 10 : 0;
+  violations.per20 = n > 0 ? (violations.total / n) * 20 : 0;
+
+  // ---- record span (TIME light): first to last recorded timestamp ----
+  let firstTs = null, lastTs = null;
+  function noteTime(iso) {
+    const ms = Date.parse(iso || '');
+    if (!isFinite(ms)) return;
+    if (firstTs === null || ms < firstTs) firstTs = ms;
+    if (lastTs === null || ms > lastTs) lastTs = ms;
+  }
+  trades.forEach(function (t) { noteTime(t.ts); });
+  sessions.forEach(function (s) { noteTime(s.date); });
+  const spanDays = (firstTs !== null && lastTs !== null)
+    ? (lastTs - firstTs) / (24 * 60 * 60 * 1000) : 0;
 
   // ---- graduation gate ----
   const gate = {
@@ -195,14 +234,39 @@ function computeStats(records) {
       minTrades: GATE.MIN_TRADES_FOR_EDGE
     },
     consistent: {
-      pass: totalSessions > 0 && pctSessionsNonLosing !== null &&
-        pctSessionsNonLosing >= GATE.MIN_NONLOSING_SESSION_PCT &&
-        violations.per10 <= GATE.MAX_VIOLATIONS_PER_10_TRADES,
+      // The session percentage follows GATE.CONSISTENCY_BASIS:
+      // 'netR' counts sessions at net R >= 0; 'clean' counts sessions
+      // with zero violations. One-line flip in the constants block.
+      basis: GATE.CONSISTENCY_BASIS,
+      basisPct: GATE.CONSISTENCY_BASIS === 'clean' ? pctSessionsZeroViolations : pctSessionsNonLosing,
+      pass: totalSessions > 0 &&
+        (GATE.CONSISTENCY_BASIS === 'clean' ? pctSessionsZeroViolations : pctSessionsNonLosing) !== null &&
+        (GATE.CONSISTENCY_BASIS === 'clean' ? pctSessionsZeroViolations : pctSessionsNonLosing) >= GATE.MIN_CONSISTENCY_SESSION_PCT &&
+        violations.per20 <= GATE.MAX_VIOLATIONS_PER_20_TRADES,
       pctSessionsNonLosing: pctSessionsNonLosing,
-      per10: violations.per10
+      pctSessionsZeroViolations: pctSessionsZeroViolations,
+      per10: violations.per10,
+      per20: violations.per20
+    },
+    time: {
+      pass: spanDays >= GATE.MIN_RECORD_SPAN_DAYS,
+      spanDays: spanDays,
+      firstTs: firstTs,
+      lastTs: lastTs,
+      minDays: GATE.MIN_RECORD_SPAN_DAYS
+    },
+    drawdown: {
+      // A curve that never rose above its start has no peak to measure
+      // a % against: any drawdown on such a curve fails this light.
+      pass: ddDollars.amount === 0 ||
+        (ddDollars.pct !== null && ddDollars.pct <= GATE.MAX_DD_PCT),
+      amount: ddDollars.amount,
+      pct: ddDollars.pct,
+      maxPct: GATE.MAX_DD_PCT
     }
   };
-  gate.ready = gate.notLosing.pass && gate.edge.status === 'pass' && gate.consistent.pass;
+  gate.ready = gate.notLosing.pass && gate.edge.status === 'pass' &&
+    gate.consistent.pass && gate.time.pass && gate.drawdown.pass;
 
   return {
     totalTrades: n, totalSessions: totalSessions,
@@ -223,8 +287,44 @@ function computeStats(records) {
     sessionNetRStdDev: sessionNetRStdDev,
     longestWinStreak: longestWinStreak, longestLossStreak: longestLossStreak,
     accountBase: accountBase,
+    spanDays: spanDays,
     gate: gate
   };
+}
+
+// Short names for every light the gate is failing, each with its
+// number — used by the gate verdict and the weekly evaluation verdict,
+// so both name the same failing lights the same way.
+function gateFailingLights(stats) {
+  const g = stats.gate;
+  const out = [];
+  if (!g.notLosing.pass) {
+    out.push('NOT LOSING (net R ' + fmtR(stats.netR) + ' across the record)');
+  }
+  if (g.edge.status === 'unproven') {
+    out.push('REAL EDGE — not proven yet (' + g.edge.trades + ' of ' + g.edge.minTrades + ' closed trades)');
+  } else if (g.edge.status === 'fail') {
+    out.push('REAL EDGE (expectancy ' + fmtR(g.edge.expectancyR) + ' per trade — not above zero)');
+  }
+  if (!g.consistent.pass) {
+    out.push('CONSISTENT (' +
+      (g.consistent.basis === 'clean' ? 'zero-violation sessions: ' : 'sessions at net R ≥ 0: ') +
+      (g.consistent.basisPct === null ? '—' : g.consistent.basisPct.toFixed(1) + '%') +
+      ' against the ' + GATE.MIN_CONSISTENCY_SESSION_PCT + '% standard; violations ' +
+      stats.violations.per20.toFixed(2) + ' per 20 trades against the ' +
+      GATE.MAX_VIOLATIONS_PER_20_TRADES + ' standard)');
+  }
+  if (!g.time.pass) {
+    out.push('TIME (record spans ' + Math.floor(g.time.spanDays) + ' of the ' +
+      g.time.minDays + ' days — 4 weeks of observed practice required)');
+  }
+  if (!g.drawdown.pass) {
+    out.push('DRAWDOWN CONTROL (worst drawdown ' +
+      (g.drawdown.pct === null ? 'unmeasurable — the curve never rose above its start before falling'
+        : g.drawdown.pct.toFixed(1) + '% down from the peak') +
+      ' against the ' + g.drawdown.maxPct + '% standard)');
+  }
+  return out;
 }
 
 /* ================= Weekly evaluation ================= */
@@ -267,7 +367,7 @@ function selectPeriod(records) {
 }
 
 const ASSIGNMENTS = {
-  sample: 'Complete 3 full sessions and at least 15 closed trades so your numbers can be judged.',
+  sample: 'Build the sample first: keep running full sessions until your record holds at least 100 closed trades. Below 100, no edge can be proven and nothing else can be judged.',
   manual: 'Run 2 full simulator sessions and place at least 10 trades. Zero manual exits — every trade finishes at its stop or its target.',
   refused: 'Before every order this week, complete all four checklist boxes before touching Buy or Sell: 10 trades, zero refused attempts.',
   limit: 'Finish 2 sessions without the daily loss limit ending either one.',
@@ -286,6 +386,7 @@ function computeEvaluation(records) {
   const stats = computeStats({ trades: period.trades, sessions: period.sessions });
   const overall = computeStats(records);
   const n = stats.totalTrades;
+  const totalN = overall.totalTrades;
   const v = stats.violations;
 
   /* ---- KEEP DOING: only strengths the record actually shows ---- */
@@ -315,9 +416,10 @@ function computeEvaluation(records) {
   function addWeakness(key, severity, text, blocker) {
     weaknesses.push({ key: key, severity: severity, text: text, blocker: blocker });
   }
-  if (n < EVAL_MIN_SAMPLE) {
+  if (totalN < EVAL_MIN_SAMPLE) {
     addWeakness('sample', 1000,
-      'Only ' + n + ' closed trade' + (n === 1 ? '' : 's') + ' in this period — too small a sample to judge the process.',
+      'Only ' + totalN + ' closed trade' + (totalN === 1 ? '' : 's') + ' on the whole record — below the ' +
+      EVAL_MIN_SAMPLE + '-trade sample the edge standard requires. Too small a sample to judge.',
       'the sample is too small to judge');
   }
   if (stats.expectancyR !== null && stats.expectancyR < 0) {
@@ -372,19 +474,20 @@ function computeEvaluation(records) {
   const assignment = ASSIGNMENTS[worst ? worst.key : 'clean'];
 
   /* ---- PROGRESS VERDICT ---- */
-  const periodClean = n > 0 && stats.netR >= 0 && v.per10 <= GATE.MAX_VIOLATIONS_PER_10_TRADES;
+  const periodClean = n > 0 && stats.netR >= 0 && v.per20 <= GATE.MAX_VIOLATIONS_PER_20_TRADES;
+  const failingLights = gateFailingLights(overall);
   let verdict;
   if (overall.gate.ready) {
-    verdict = { ready: true, line: 'READY TO PROGRESS — the graduation gate passes on the full record: not losing, a proven edge, and consistent.' };
+    verdict = { ready: true, line: 'READY TO PROGRESS — the graduation gate passes on the full record: not losing, an edge demonstrated in simulation, consistent, four weeks observed, and drawdown inside the standard.' };
   } else if (periodClean) {
-    verdict = { ready: true, line: 'READY TO PROGRESS — this period shows no loss and no unaddressed violation pattern.' };
+    verdict = { ready: true, line: 'READY TO PROGRESS — this period shows no loss and no unaddressed violation pattern. The graduation gate itself still fails on: ' + failingLights.join('; ') + '.' };
   } else {
     let blocker;
     if (worst) blocker = worst.blocker;
     else if (n === 0) blocker = 'there is no record to judge yet';
     else if (stats.netR < 0) blocker = 'the record is still negative';
     else blocker = 'the violation rate is still too high';
-    verdict = { ready: false, line: 'NOT YET — ' + blocker + '.' };
+    verdict = { ready: false, line: 'NOT YET — ' + blocker + '. Graduation gate still failing: ' + failingLights.join('; ') + '.' };
   }
 
   const evaluation = {
@@ -399,7 +502,8 @@ function computeEvaluation(records) {
     worst: worst,
     assignment: assignment,
     verdict: verdict,
-    gateReady: overall.gate.ready
+    gateReady: overall.gate.ready,
+    failingLights: failingLights
   };
   evaluation.message = buildEvaluationMessage(evaluation);
   return evaluation;
@@ -460,9 +564,9 @@ function recordsToCSV(records) {
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    GATE: GATE, EVAL_MIN_SAMPLE: EVAL_MIN_SAMPLE,
+    GATE: GATE, GATE_MAX_DD_PCT: GATE_MAX_DD_PCT, EVAL_MIN_SAMPLE: EVAL_MIN_SAMPLE,
     tradeViolationCount: tradeViolationCount, sessionBlockCount: sessionBlockCount,
-    maxDrawdown: maxDrawdown, computeStats: computeStats,
+    maxDrawdown: maxDrawdown, computeStats: computeStats, gateFailingLights: gateFailingLights,
     selectPeriod: selectPeriod, computeEvaluation: computeEvaluation,
     buildEvaluationMessage: buildEvaluationMessage, recordsToCSV: recordsToCSV
   };
@@ -576,6 +680,17 @@ if (typeof document !== 'undefined') {
   }
 
   function render() {
+    // The two settled standards are printed from the constants block,
+    // so what the constants say is what the page says.
+    const stdC = $('stdConsistency');
+    if (stdC) {
+      stdC.textContent = GATE.CONSISTENCY_BASIS === 'clean'
+        ? 'at least ' + GATE.MIN_CONSISTENCY_SESSION_PCT + '% of sessions end with zero rule violations'
+        : 'at least ' + GATE.MIN_CONSISTENCY_SESSION_PCT + '% of sessions end at net R of 0 or better';
+    }
+    const stdD = $('stdDrawdown');
+    if (stdD) stdD.textContent = GATE.MAX_DD_PCT + '%';
+
     const records = loadStoredRecords();
     const hasData = records.trades.length > 0 || records.sessions.length > 0;
     $('emptyState').hidden = hasData;
@@ -607,7 +722,7 @@ if (typeof document !== 'undefined') {
     /* ---- violations ---- */
     $('violPanel').innerHTML =
       '<div class="viol-total">Total rule violations: <strong>' + v.total + '</strong> · ' +
-      v.per10.toFixed(2) + ' per 10 trades</div>' +
+      v.per20.toFixed(2) + ' per 20 trades</div>' +
       '<ul class="breakdown">' +
       '<li>Trades closed by hand (manual exits): <strong>' + v.manual + '</strong></li>' +
       '<li>Refused order attempts — incomplete checklist: <strong>' + v.refusedIncomplete + '</strong></li>' +
@@ -643,29 +758,37 @@ if (typeof document !== 'undefined') {
     /* ---- graduation gate ---- */
     const g = stats.gate;
     const edgeKind = g.edge.status === 'pass' ? 'pass' : (g.edge.status === 'fail' ? 'fail' : 'unproven');
+    const edgeTitle = g.edge.status === 'pass' ? 'EDGE DEMONSTRATED — SIMULATOR' : 'REAL EDGE';
     const edgeDetail = g.edge.status === 'unproven'
       ? 'NOT PROVEN YET — sample too small: ' + g.edge.trades + ' of ' + g.edge.minTrades + ' closed trades. An edge is never claimed on a small sample.'
       : (g.edge.status === 'pass'
-        ? 'Expectancy is ' + fmtR(g.edge.expectancyR) + ' per trade across ' + g.edge.trades + ' closed trades — above zero on a full sample.'
+        ? 'Expectancy is ' + fmtR(g.edge.expectancyR) + ' per trade across ' + g.edge.trades + ' closed trades — an edge demonstrated in simulation. Demonstrated in simulation is not lasting proof, and it is not a live guarantee.'
         : 'Expectancy is ' + fmtR(g.edge.expectancyR) + ' per trade across ' + g.edge.trades + ' closed trades — not above zero.');
     const consistDetail =
-      'Sessions at net R ≥ 0: ' + (stats.pctSessionsNonLosing === null ? '—' : stats.pctSessionsNonLosing.toFixed(1) + '%') +
-      ' (standard: at least ' + GATE.MIN_NONLOSING_SESSION_PCT + '%) · Violations: ' + v.per10.toFixed(2) +
-      ' per 10 trades (standard: at most ' + GATE.MAX_VIOLATIONS_PER_10_TRADES + ').';
+      (g.consistent.basis === 'clean' ? 'Sessions with zero violations: ' : 'Sessions at net R ≥ 0: ') +
+      (g.consistent.basisPct === null ? '—' : g.consistent.basisPct.toFixed(1) + '%') +
+      ' (standard: at least ' + GATE.MIN_CONSISTENCY_SESSION_PCT + '%) · Violations: ' + v.per20.toFixed(2) +
+      ' per 20 trades (standard: at most ' + GATE.MAX_VIOLATIONS_PER_20_TRADES + ').';
+    const timeDetail = g.time.pass
+      ? 'The record spans ' + Math.floor(g.time.spanDays) + ' days from the first recorded session/trade to the last — at least 4 weeks (' + g.time.minDays + ' days) of observed practice.'
+      : 'NOT YET — 4 weeks of observed practice required. The record spans ' + Math.floor(g.time.spanDays) + ' of the ' + g.time.minDays + ' days from the first recorded session/trade to the last, even if the trades come sooner.';
+    const ddDetail = g.drawdown.amount === 0
+      ? 'No drawdown on the equity curve — 0.0% down from the peak. The standard is at most ' + g.drawdown.maxPct + '%. A profitable curve alone does not pass this light.'
+      : (g.drawdown.pct === null
+        ? 'The equity curve fell ' + fmtMoney(g.drawdown.amount) + ' without ever rising above its start, so there is no peak to measure a percentage against — the light fails. The standard is at most ' + g.drawdown.maxPct + '%.'
+        : 'Worst peak-to-trough fall on the equity curve: ' + fmtMoney(g.drawdown.amount) + ' (' + g.drawdown.pct.toFixed(1) + '% down from the peak). The standard is at most ' + g.drawdown.maxPct + '%. A profitable curve alone does not pass this light.');
     $('gateLights').innerHTML =
       lightHTML(g.notLosing.pass ? 'pass' : 'fail', 'NOT LOSING',
         'Net result across the whole record: ' + fmtR(stats.netR) + ' (' + fmtMoney(stats.netDollars) + '). The standard is net R of 0 or better.') +
-      lightHTML(edgeKind, 'REAL EDGE', edgeDetail) +
-      lightHTML(g.consistent.pass ? 'pass' : 'fail', 'CONSISTENT', consistDetail);
+      lightHTML(edgeKind, edgeTitle, edgeDetail) +
+      lightHTML(g.consistent.pass ? 'pass' : 'fail', 'CONSISTENT', consistDetail) +
+      lightHTML(g.time.pass ? 'pass' : 'unproven', 'TIME', timeDetail) +
+      lightHTML(g.drawdown.pass ? 'pass' : 'fail', 'DRAWDOWN CONTROL', ddDetail);
 
-    const fails = [];
-    if (!g.notLosing.pass) fails.push('NOT LOSING — the record is net negative (or empty): ' + fmtR(stats.netR) + '.');
-    if (g.edge.status === 'unproven') fails.push('REAL EDGE — not proven yet: ' + g.edge.trades + ' of ' + g.edge.minTrades + ' closed trades.');
-    if (g.edge.status === 'fail') fails.push('REAL EDGE — expectancy is not above zero: ' + fmtR(g.edge.expectancyR) + ' per trade.');
-    if (!g.consistent.pass) fails.push('CONSISTENT — ' + consistDetail);
+    const fails = gateFailingLights(stats);
     $('gateVerdict').innerHTML = g.ready
-      ? '<div class="verdict verdict-ready">READY TO GRADUATE — all three lights pass. The record shows a trader who is not losing, holds a proven edge on a full sample, and trades the same way session after session.</div>'
-      : '<div class="verdict verdict-not">NOT YET — ' + fails.map(esc).join(' ') + '</div>';
+      ? '<div class="verdict verdict-ready">READY TO GRADUATE — all five lights pass. The record shows a trader who is not losing, holds an edge demonstrated in simulation on a full sample, trades the same way session after session, has been observed for at least four weeks, and kept drawdown inside the standard.</div>'
+      : '<div class="verdict verdict-not">NOT YET — still failing: ' + fails.map(esc).join('; ') + '.</div>';
 
     /* ---- weekly evaluation ---- */
     const ev = computeEvaluation(records);

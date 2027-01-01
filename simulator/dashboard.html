@@ -112,10 +112,18 @@
     <section class="panel">
       <h2>The graduation gate</h2>
       <p class="standard"><strong>The program standard.</strong> Before you graduate, your combined simulator
-      record must pass all three lights: <strong>NOT LOSING</strong> — net R of 0 or better across the whole record.
-      <strong>REAL EDGE</strong> — expectancy above 0R per trade, proven on at least 30 closed trades; below 30 the
-      light reads NOT PROVEN YET, because an edge is never claimed on a small sample. <strong>CONSISTENT</strong> —
-      at least 60% of sessions end at net R of 0 or better, and rule violations stay at or below 1 per 10 trades.</p>
+      record must pass all five lights: <strong>NOT LOSING</strong> — net R of 0 or better across the whole record.
+      <strong>REAL EDGE</strong> — expectancy above 0R per trade, proven on at least 100 closed trades; below 100 the
+      light reads NOT PROVEN YET, because an edge is never claimed on a small sample — and when it passes, the light
+      reads EDGE DEMONSTRATED — SIMULATOR: demonstrated in simulation, not lasting proof and not a live guarantee.
+      <strong>CONSISTENT</strong> — <span id="stdConsistency">…</span>, and rule violations stay at
+      or below 1 per 20 trades. <strong>TIME</strong> — the record spans at least 28 days (4 weeks) from the first
+      recorded session or trade to the last, even if 100 trades come sooner. <strong>DRAWDOWN CONTROL</strong> — the
+      worst peak-to-trough fall on the equity curve stays at or below <span id="stdDrawdown">…</span>; a profitable curve alone does not pass
+      this light.</p>
+      <p style="font-size:14.5px;color:var(--navy)">This gate certifies discipline, risk consistency and plan
+      benchmarks in simulation — never a live-trading guarantee.</p>
+      <p style="font-size:15px;color:var(--navy)"><em>“ULTRA VESTRA stands for standards, not graduation numbers.”</em> — Ultra</p>
       <div id="gateLights" style="margin-top:8px"></div>
       <div id="gateVerdict"></div>
     </section>
