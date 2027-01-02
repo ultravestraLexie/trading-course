@@ -21,15 +21,26 @@
  * on the dashboard page exactly as they stand here.
  *
  * BOTH OPEN VALUES WERE SETTLED BY ULTRA VESTRA ON 2027-01-01:
- *   (1) GATE_MAX_DD_PCT below — the drawdown cap is confirmed at 10%.
+ *   (1) GATE_MAX_DD_PCT below — the drawdown cap was settled at 10%,
+ *       then changed to 5% by Ultra Vestra on 2027-01-01.
  *   (2) GATE.CONSISTENCY_BASIS — "80% clean sessions" means 'clean':
  *       sessions with zero rule violations.
+ *   (3) GATE_MAX_MONTHLY_DD_PCT below — a separate 3% monthly
+ *       drawdown line alongside the 5% overall cap, approved by
+ *       Ultra Vestra on 2027-01-01.
  * ===================================================================== */
 
 // (e) DRAWDOWN CONTROL cap: the worst peak-to-trough fall on the equity
 // curve, as a % down from its peak, must stay at or below this.
-// Settled by Ultra Vestra on 2027-01-01: 10%.
-const GATE_MAX_DD_PCT = 10;
+// Settled by Ultra Vestra on 2027-01-01 at 10%, then changed to 5%
+// by Ultra Vestra on 2027-01-01.
+const GATE_MAX_DD_PCT = 5;
+
+// (e2) DRAWDOWN monthly line: separate from the overall cap above —
+// no calendar month may draw down more than this (3% is $1,500 on
+// the $50,000 frame), measured on that month's own stretch of the
+// equity curve. Approved by Ultra Vestra on 2027-01-01.
+const GATE_MAX_MONTHLY_DD_PCT = 3;
 
 const GATE = {
   // (a) NOT LOSING: net R across the whole record must be >= 0.
@@ -51,7 +62,9 @@ const GATE = {
   MIN_RECORD_SPAN_DAYS: 28,
   // (e) DRAWDOWN CONTROL cap — mirrors GATE_MAX_DD_PCT above so the
   //     whole gate reads from this one block.
-  MAX_DD_PCT: GATE_MAX_DD_PCT
+  MAX_DD_PCT: GATE_MAX_DD_PCT,
+  // (e2) DRAWDOWN monthly line — mirrors GATE_MAX_MONTHLY_DD_PCT.
+  MAX_MONTHLY_DD_PCT: GATE_MAX_MONTHLY_DD_PCT
 };
 
 // A weekly evaluation will not judge an edge on fewer trades than the
@@ -112,6 +125,49 @@ function maxDrawdown(curve) {
   return best;
 }
 
+// Worst calendar-month drawdown on the $ equity curve. The curve is
+// grouped by calendar month (each trade's timestamp; a trade with no
+// readable timestamp stays in the month of the trade before it), and
+// each month's stretch is measured with the same maxDrawdown as the
+// whole curve, rebased to start at 0 — so a month whose curve never
+// rose above its start reads the same way the overall light reads a
+// curve that never rose: pct is null and any fall on it counts.
+// Returns {amount, pct, month} for the worst month (largest $ fall);
+// month is a label like 'November 2026', or null on an empty record.
+function worstMonthlyDrawdown(trades, cumDollars) {
+  let worst = { amount: 0, pct: 0, month: null };
+  let seg = null, segKey = null, segLabel = null;
+  function closeSegment() {
+    if (!seg) return;
+    const base = seg[0];
+    const rebased = seg.map(function (v) { return v - base; });
+    const dd = maxDrawdown(rebased);
+    if (dd.amount > worst.amount) {
+      worst = { amount: dd.amount, pct: dd.pct, month: segLabel };
+    }
+  }
+  trades.forEach(function (t, i) {
+    const ms = Date.parse(t.ts || '');
+    let key = null, label = null;
+    if (isFinite(ms)) {
+      const d = new Date(ms);
+      key = d.getFullYear() + '-' + d.getMonth();
+      label = d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    }
+    if (seg === null) {
+      seg = [cumDollars[i]]; segKey = key; segLabel = label;
+    } else if (key !== null && segKey === null) {
+      segKey = key; segLabel = label;
+    } else if (key !== null && segKey !== null && key !== segKey) {
+      closeSegment();
+      seg = [cumDollars[i]]; segKey = key; segLabel = label;
+    }
+    seg.push(cumDollars[i + 1]);
+  });
+  closeSegment();
+  return worst;
+}
+
 function computeStats(records) {
   const trades = (records && records.trades) || [];
   const sessions = (records && records.sessions) || [];
@@ -154,6 +210,7 @@ function computeStats(records) {
 
   const ddDollars = maxDrawdown(cumDollars);
   const ddR = maxDrawdown(cumR);
+  const monthlyDD = worstMonthlyDrawdown(trades, cumDollars);
 
   // ---- sessions ----
   let accountBase = null;
@@ -258,11 +315,24 @@ function computeStats(records) {
     drawdown: {
       // A curve that never rose above its start has no peak to measure
       // a % against: any drawdown on such a curve fails this light.
-      pass: ddDollars.amount === 0 ||
+      // The light carries two lines and passes only when BOTH hold:
+      // the overall peak-to-trough cap, and the monthly line — no
+      // calendar month may draw down past its own, tighter line.
+      overallPass: ddDollars.amount === 0 ||
         (ddDollars.pct !== null && ddDollars.pct <= GATE.MAX_DD_PCT),
+      monthlyPass: monthlyDD.amount === 0 ||
+        (monthlyDD.pct !== null && monthlyDD.pct <= GATE.MAX_MONTHLY_DD_PCT),
+      pass: (ddDollars.amount === 0 ||
+        (ddDollars.pct !== null && ddDollars.pct <= GATE.MAX_DD_PCT)) &&
+        (monthlyDD.amount === 0 ||
+        (monthlyDD.pct !== null && monthlyDD.pct <= GATE.MAX_MONTHLY_DD_PCT)),
       amount: ddDollars.amount,
       pct: ddDollars.pct,
-      maxPct: GATE.MAX_DD_PCT
+      maxPct: GATE.MAX_DD_PCT,
+      monthlyAmount: monthlyDD.amount,
+      monthlyPct: monthlyDD.pct,
+      monthlyMaxPct: GATE.MAX_MONTHLY_DD_PCT,
+      monthlyMonth: monthlyDD.month
     }
   };
   gate.ready = gate.notLosing.pass && gate.edge.status === 'pass' &&
@@ -278,6 +348,8 @@ function computeStats(records) {
     maxDDDollars: ddDollars.amount, maxDDDollarsPct: ddDollars.pct,
     ddPeakIdx: ddDollars.peakIdx, ddTroughIdx: ddDollars.troughIdx,
     maxDDR: ddR.amount,
+    maxMonthlyDDDollars: monthlyDD.amount, maxMonthlyDDPct: monthlyDD.pct,
+    worstDDMonth: monthlyDD.month,
     violations: violations,
     marketEvents: { slippedStops: slippedStops },
     sessionRows: sessionRows,
@@ -319,10 +391,21 @@ function gateFailingLights(stats) {
       g.time.minDays + ' days — 4 weeks of observed practice required)');
   }
   if (!g.drawdown.pass) {
-    out.push('DRAWDOWN CONTROL (worst drawdown ' +
-      (g.drawdown.pct === null ? 'unmeasurable — the curve never rose above its start before falling'
-        : g.drawdown.pct.toFixed(1) + '% down from the peak') +
-      ' against the ' + g.drawdown.maxPct + '% standard)');
+    const monthlyBreach = 'worst month ' +
+      (g.drawdown.monthlyPct === null ? 'unmeasurable — that month\'s curve never rose above its start before falling'
+        : g.drawdown.monthlyPct.toFixed(1) + '%' + (g.drawdown.monthlyMonth ? ' in ' + g.drawdown.monthlyMonth : '')) +
+      ' against the ' + g.drawdown.monthlyMaxPct + '% monthly line';
+    if (!g.drawdown.overallPass) {
+      // One entry for the one light: the overall breach as always,
+      // with the monthly breach named inside it when both lines fail.
+      out.push('DRAWDOWN CONTROL (worst drawdown ' +
+        (g.drawdown.pct === null ? 'unmeasurable — the curve never rose above its start before falling'
+          : g.drawdown.pct.toFixed(1) + '% down from the peak') +
+        ' against the ' + g.drawdown.maxPct + '% standard' +
+        (!g.drawdown.monthlyPass ? '; ' + monthlyBreach : '') + ')');
+    } else {
+      out.push('DRAWDOWN — monthly (' + monthlyBreach + ')');
+    }
   }
   return out;
 }
@@ -564,9 +647,11 @@ function recordsToCSV(records) {
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    GATE: GATE, GATE_MAX_DD_PCT: GATE_MAX_DD_PCT, EVAL_MIN_SAMPLE: EVAL_MIN_SAMPLE,
+    GATE: GATE, GATE_MAX_DD_PCT: GATE_MAX_DD_PCT, GATE_MAX_MONTHLY_DD_PCT: GATE_MAX_MONTHLY_DD_PCT,
+    EVAL_MIN_SAMPLE: EVAL_MIN_SAMPLE,
     tradeViolationCount: tradeViolationCount, sessionBlockCount: sessionBlockCount,
-    maxDrawdown: maxDrawdown, computeStats: computeStats, gateFailingLights: gateFailingLights,
+    maxDrawdown: maxDrawdown, worstMonthlyDrawdown: worstMonthlyDrawdown,
+    computeStats: computeStats, gateFailingLights: gateFailingLights,
     selectPeriod: selectPeriod, computeEvaluation: computeEvaluation,
     buildEvaluationMessage: buildEvaluationMessage, recordsToCSV: recordsToCSV
   };
@@ -689,7 +774,7 @@ if (typeof document !== 'undefined') {
         : 'at least ' + GATE.MIN_CONSISTENCY_SESSION_PCT + '% of sessions end at net R of 0 or better';
     }
     const stdD = $('stdDrawdown');
-    if (stdD) stdD.textContent = GATE.MAX_DD_PCT + '%';
+    if (stdD) stdD.textContent = GATE.MAX_DD_PCT + '% overall, ' + GATE.MAX_MONTHLY_DD_PCT + '% in any month';
 
     const records = loadStoredRecords();
     const hasData = records.trades.length > 0 || records.sessions.length > 0;
@@ -772,11 +857,19 @@ if (typeof document !== 'undefined') {
     const timeDetail = g.time.pass
       ? 'The record spans ' + Math.floor(g.time.spanDays) + ' days from the first recorded session/trade to the last — at least 4 weeks (' + g.time.minDays + ' days) of observed practice.'
       : 'NOT YET — 4 weeks of observed practice required. The record spans ' + Math.floor(g.time.spanDays) + ' of the ' + g.time.minDays + ' days from the first recorded session/trade to the last, even if the trades come sooner.';
-    const ddDetail = g.drawdown.amount === 0
+    const ddMonthlyDetail = g.drawdown.monthlyAmount === 0
+      ? 'No calendar month drew down at all.'
+      : (g.drawdown.monthlyPct === null
+        ? 'The worst calendar month fell ' + fmtMoney(g.drawdown.monthlyAmount) + ' without ever rising above its start, so no monthly percentage can be measured — the monthly line fails.'
+        : 'Worst calendar month: ' + fmtMoney(g.drawdown.monthlyAmount) + ' (' + g.drawdown.monthlyPct.toFixed(1) +
+          '% down from that month\'s peak' + (g.drawdown.monthlyMonth ? ', ' + g.drawdown.monthlyMonth : '') + ').') +
+        ' Monthly line: at most ' + g.drawdown.monthlyMaxPct + '% in any calendar month.';
+    const ddDetail = (g.drawdown.amount === 0
       ? 'No drawdown on the equity curve — 0.0% down from the peak. The standard is at most ' + g.drawdown.maxPct + '%. A profitable curve alone does not pass this light.'
       : (g.drawdown.pct === null
         ? 'The equity curve fell ' + fmtMoney(g.drawdown.amount) + ' without ever rising above its start, so there is no peak to measure a percentage against — the light fails. The standard is at most ' + g.drawdown.maxPct + '%.'
-        : 'Worst peak-to-trough fall on the equity curve: ' + fmtMoney(g.drawdown.amount) + ' (' + g.drawdown.pct.toFixed(1) + '% down from the peak). The standard is at most ' + g.drawdown.maxPct + '%. A profitable curve alone does not pass this light.');
+        : 'Worst peak-to-trough fall on the equity curve: ' + fmtMoney(g.drawdown.amount) + ' (' + g.drawdown.pct.toFixed(1) + '% down from the peak). The standard is at most ' + g.drawdown.maxPct + '%. A profitable curve alone does not pass this light.')) +
+      ' ' + ddMonthlyDetail;
     $('gateLights').innerHTML =
       lightHTML(g.notLosing.pass ? 'pass' : 'fail', 'NOT LOSING',
         'Net result across the whole record: ' + fmtR(stats.netR) + ' (' + fmtMoney(stats.netDollars) + '). The standard is net R of 0 or better.') +
